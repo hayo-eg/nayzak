@@ -439,8 +439,8 @@ const HY_BUILD="20261128-1";
             <label class="wz-small">من فين الطيار يستلم؟ (مطعم أو محل أو أي مكان)</label>
             <div class="grid grid-cols-1 gap-2 text-xs font-bold" id="pickup-modes">
               <div class="relative">
-                <input id="pk-q" autocomplete="off" placeholder="ابحث باسم المكان: مطعم، محل، صيدلية..." oninput="pkSearchDebounce()" onkeydown="if(event.key==='Enter'){event.preventDefault();pkSearch()}" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold" />
-                <div id="pk-results" class="hidden mt-1 border border-slate-200 rounded-xl overflow-hidden bg-white divide-y divide-slate-100"></div>
+                <input id="pk-q" autocomplete="off" placeholder="ابحث باسم المكان: مطعم، محل، صيدلية..." oninput="pkSearchDebounce()" onfocus="pkSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();pkSearch()}" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold" />
+                <div id="pk-results" class="hidden mt-1 max-h-72 overflow-y-auto border border-slate-200 rounded-xl overflow-hidden bg-white divide-y divide-slate-100"></div>
               </div>
               <button type="button" data-mode="map" onclick="pkPickOnMap()" class="pm-btn py-2 rounded-xl border bg-white text-slate-600 border-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> أو اختار من الخريطة</button>
             </div>
@@ -2855,23 +2855,27 @@ const HY_BUILD="20261128-1";
       const m = document.getElementById("map"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" });
       toast("اضغط على الخريطة مكان الاستلام.");
     }
+    const AREA_AR = { ras_el_bar: "راس البر", old_damietta: "دمياط القديمة", new_damietta: "دمياط الجديدة" };
     async function pkSearch() {
       const q = (document.getElementById("pk-q").value || "").trim(), box = document.getElementById("pk-results");
-      if (q.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       const my = ++pkSeq, ql = q.toLowerCase();
-      const own = (data.stores || []).filter(s => s.lat != null && s.lng != null && (s.name || "").toLowerCase().includes(ql)).slice(0, 4).map(s => ({ name: s.name, sub: (s.address || "") + " · من محلات نيزك", lat: Number(s.lat), lng: Number(s.lng) }));
+      const own = (data.stores || []).filter(s => s.lat != null && s.lng != null && (!ql || ((s.name || "") + " " + (s.address || "") + " " + (AREA_AR[s.area] || "")).toLowerCase().includes(ql)))
+        .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar")).slice(0, ql ? 15 : 40)
+        .map(s => ({ name: s.name, sub: (AREA_AR[s.area] || "") + (s.address ? " · " + s.address : ""), lat: Number(s.lat), lng: Number(s.lng), own: true }));
       box.classList.remove("hidden");
-      const draw = (arr, note) => { if (my !== pkSeq) return; window.__pk = arr; box.innerHTML = arr.length ? arr.map((r, i) => '<button type="button" onclick="pkChoose(' + i + ')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50"><div class="text-sm font-bold text-slate-800">' + esc(r.name) + '</div><div class="text-[11px] font-normal text-slate-500">' + esc(r.sub || "") + '</div></button>').join("") : '<div class="px-3 py-3 text-xs text-slate-500">' + esc(note || "مفيش نتايج. جرّب اسم تاني أو اختار من الخريطة.") + '</div>'; };
-      draw(own, "بنبحث...");
+      const draw = (arr, note) => { if (my !== pkSeq) return; window.__pk = arr; box.innerHTML = arr.length ? arr.map((r, i) => '<button type="button" onclick="pkChoose(' + i + ')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50"><div class="text-sm font-bold text-slate-800">' + esc(r.name) + '</div><div class="text-[11px] font-normal text-slate-500">' + esc(r.sub || "") + (r.own ? "" : " · من الخريطة") + '</div></button>').join("") : '<div class="px-3 py-3 text-xs text-slate-500">' + esc(note || "مفيش نتايج. جرّب اسم تاني أو اختار من الخريطة.") + '</div>'; };
+      draw(own, q.length < 3 ? "اكتب اسم المكان." : "بنبحث...");
+      if (q.length < 3) return;
       try {
         const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
-        const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=ar&countrycodes=eg&viewbox=31.2,31.65,32.0,31.2&bounded=1&q=" + encodeURIComponent(q);
+        const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=ar&countrycodes=eg&viewbox=31.2,31.65,32.0,31.2&bounded=1&q=" + encodeURIComponent(q);
         const arr = await (await fetch(url, { signal: ctl.signal })).json();
         const osm = arr.map(r => { const a = r.address || {}; const nm = r.name || (r.display_name || "").split(",")[0];
-          const sub = [a.road, a.suburb || a.neighbourhood || a.village || a.town || a.city_district, a.city || a.town || a.county].filter(Boolean); 
-          return { name: nm, sub: sub.filter((x, i) => sub.indexOf(x) === i).join("، "), lat: Number(r.lat), lng: Number(r.lon) }; }).filter(r => r.name);
+          const sub = [a.road, a.suburb || a.neighbourhood || a.village || a.town || a.city_district, a.city || a.town || a.county].filter(Boolean);
+          return { name: nm, sub: sub.filter((x, k) => sub.indexOf(x) === k).join("، "), lat: Number(r.lat), lng: Number(r.lon) }; })
+          .filter(r => r.name && !own.some(o => Math.abs(o.lat - r.lat) < 0.0004 && Math.abs(o.lng - r.lng) < 0.0004));
         draw(own.concat(osm), "");
-      } catch (e) { draw(own, "تعذر البحث دلوقتي. اختار من الخريطة."); }
+      } catch (e) { draw(own, "تعذر البحث على الخريطة دلوقتي. اختار من القايمة أو من الخريطة."); }
     }
     function pkChoose(i) {
       const r = (window.__pk || [])[i]; if (!r) return;
