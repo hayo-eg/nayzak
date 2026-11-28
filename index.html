@@ -2861,7 +2861,7 @@ const HY_BUILD="20261128-1";
       const my = ++pkSeq, ql = q.toLowerCase();
       const own = (data.stores || []).filter(s => (!ql || ((s.name || "") + " " + (s.address || "") + " " + (AREA_AR[s.area] || "")).toLowerCase().includes(ql)))
         .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar")).slice(0, ql ? 15 : 40)
-        .map(s => ({ name: s.name, sub: (AREA_AR[s.area] || "") + (s.address ? " · " + s.address : ""), lat: s.lat != null ? Number(s.lat) : null, lng: s.lng != null ? Number(s.lng) : null, own: true, area: s.area }));
+        .map(s => ({ name: s.name, sub: (AREA_AR[s.area] || "") + (s.address && !(AREA_AR[s.area] || "").includes(s.address.trim()) && !s.address.includes(AREA_AR[s.area] || "~") ? " · " + s.address : ""), lat: s.lat != null ? Number(s.lat) : null, lng: s.lng != null ? Number(s.lng) : null, own: true, area: s.area }));
       box.classList.remove("hidden");
       const draw = (arr, note) => { if (my !== pkSeq) return; window.__pk = arr; box.innerHTML = arr.length ? arr.map((r, i) => '<button type="button" onclick="pkChoose(' + i + ')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50"><div class="text-sm font-bold text-slate-800">' + esc(r.name) + '</div><div class="text-[11px] font-normal text-slate-500">' + esc(r.sub || "") + (r.own ? "" : " · من الخريطة") + '</div></button>').join("") : '<div class="px-3 py-3 text-xs text-slate-500">' + esc(note || "مفيش نتايج. جرّب اسم تاني أو اختار من الخريطة.") + '</div>'; };
       draw(own, q.length < 3 ? "اكتب اسم المكان." : "بنبحث...");
