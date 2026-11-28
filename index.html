@@ -1511,7 +1511,7 @@ const HY_BUILD="20261128-1";
       viewEl.classList.remove("hidden");
       const st = (data.stores || []).find(s => s.id === catState.storeId);
       if (!st) { catState.storeId = null; renderCatalog(); return; }
-      const cats = (data.storeCats || []).filter(c => c.store_id === st.id);
+      const cats = (data.storeCats || []).filter(c => c.store_id === st.id).sort((a, b) => (a.sort || 0) - (b.sort || 0));
       if (!catState.catId || !cats.find(c => c.id === catState.catId)) catState.catId = cats.length ? cats[0].id : null;
       const items = (data.storeItems || []).filter(i => i.category_id === catState.catId);
       const offs = activeOffers(st.id);
