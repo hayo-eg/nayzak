@@ -6,7 +6,7 @@
   <script>(function(){var t=null;try{t=localStorage.getItem("hy-theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}document.documentElement.setAttribute("data-theme",t)})();</script>
   <link rel="icon" href="assets/light/favicon.ico" sizes="any" media="(prefers-color-scheme: light)" />
   <link rel="icon" href="assets/dark/favicon.ico" sizes="any" media="(prefers-color-scheme: dark)" />
-  <link rel="apple-touch-icon" href="assets/light/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png" />
   <link rel="canonical" href="https://hayo-eg.github.io/nayzak/" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="keywords" content="نيزك, NAYZAK, نيزك دليفري, دليفري, طيار, طيارين, توصيل, تتبع طلب, delivery, riders, Egypt" />
@@ -24,6 +24,10 @@
   <!-- GOOGLE_SITE_VERIFICATION_PLACEHOLDER -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hayo-eg.github.io/nayzak/#website","url":"https://hayo-eg.github.io/nayzak/","name":"نيزك","alternateName":["NAYZAK","نيزك NAYZAK","نيزك دليفري"],"inLanguage":"ar","description":"منصة طلب طيارين الدليفري عند الطلب"},{"@type":"Organization","@id":"https://hayo-eg.github.io/nayzak/#org","name":"نيزك","alternateName":"NAYZAK","url":"https://hayo-eg.github.io/nayzak/","logo":"https://hayo-eg.github.io/assets/light/hayo-icon-192.png","email":"hayo.eg.app@gmail.com","areaServed":{"@type":"Country","name":"Egypt"},"sameAs":["https://www.instagram.com/hayo.eg/"]},{"@type":"WebApplication","name":"نيزك - NAYZAK","url":"https://hayo-eg.github.io/nayzak/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ar","description":"نيزك (NAYZAK): منصة طلب طيارين الدليفري عند الطلب. اطلب طيار في دقائق، سعر فوري، تتبع الطيار على الخريطة، وتسليم آمن بكود OTP. NAYZAK is an on-demand delivery rider platform in Egypt."}]}</script>
   <meta name="theme-color" content="#E2500A" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="نيزك" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نيزك (NAYZAK) | اطلب طيار دليفري في دقائق</title>
   <script>
@@ -2287,6 +2291,7 @@ const HY_BUILD="20261128-1";
       renderSupportAdmin(); toast("اتقفلت الشكوى.");
     }
     /* ===== end support ===== */
+    if ("serviceWorker" in navigator && location.protocol === "https:") { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
     async function enterApp() {
       const { data: u } = await sb.auth.getUser();
       if (!u || !u.user) return;
