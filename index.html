@@ -2131,8 +2131,8 @@ const HY_BUILD="20261128-1";
     }
     function supOrderLine(s) {
       if (!s) return "";
-      const lbl = (STATUS_LABELS[s.status] || {}).label || s.status;
-      let line = "أوردرك " + s.id + " (" + routeText(s) + ") حالته دلوقتي: " + lbl + ".";
+      const lbl = (STATUS_MAP[s.status] || {}).label || s.status;
+      let line = "أوردرك " + s.id + " (" + routeTextPlain(s) + ") حالته دلوقتي: " + lbl + ".";
       if (s.rider_id) { const r = profileOf(s.rider_id); line += " الطيار: " + (r && r.name ? r.name : "اتعيّن") + "."; }
       if (s.status === "in_transit") line += " الطيار في الطريق ليك.";
       return line;
@@ -2167,7 +2167,7 @@ const HY_BUILD="20261128-1";
     async function supAskLLM(userText) {
       const s = supActiveOrder();
       const ctx = {
-        order: s ? { id: s.id, status: s.status, route: routeText(s), price: s.price, rider: s.rider_id ? (profileOf(s.rider_id) || {}).name || null : null, created_at: s.created_at } : null,
+        order: s ? { id: s.id, status: s.status, route: routeTextPlain(s), price: s.price, rider: s.rider_id ? (profileOf(s.rider_id) || {}).name || null : null, created_at: s.created_at } : null,
         commission_note: "عمولة نيزك 10 جنيه ثابتة على الطيار لكل توصيلة"
       };
       const sys = "انت مساعد دعم عملاء لتطبيق توصيل مصري اسمه نيزك. اتكلم عربي مصري بسيط وقصير (سطرين تلاتة بالكتير). استخدم بس المعلومات اللي في الـ JSON اللي معاك، وماتخترعش بيانات اوردرات. ممنوع منعا باتا توعد بفلوس ترجع او تعويض او خصم او كوبون. لو المشكلة محتاجة قرار بشري (زي فلوس او اعتذار رسمي) قول للعميل انك هتحوّل للإدارة. لو السؤال مش عن التوصيل جاوب جواب عام مفيد وقصير.";
