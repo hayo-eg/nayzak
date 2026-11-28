@@ -147,6 +147,29 @@ const HY_BUILD="20261128-1";
     html[data-theme="dark"] .hy-bubble.them { background:#1f2937; color:#fff; }
     .hy-bubble.sys { background:#fff3; box-shadow:none; color:var(--text-muted); align-self:center; font-size:.72rem; text-align:center; padding:.2rem .7rem; border-radius:999px; }
     .hy-time { display:block; font-size:.62rem; opacity:.6; margin-top:1px; text-align:end; }
+    /* ===== motion pass (flat, transform/opacity only) ===== */
+    @keyframes nzRise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+    @keyframes nzBubble { from { opacity:0; transform:translateY(8px) scale(.94); } to { opacity:1; transform:none; } }
+    @keyframes nzRing { 0% { transform:scale(.8); opacity:.55; } 100% { transform:scale(2.2); opacity:0; } }
+    .hy-hero > * { animation:nzRise .55s var(--ease-out,ease-out) both; }
+    .hy-hero > *:nth-child(2) { animation-delay:.08s; } .hy-hero > *:nth-child(3) { animation-delay:.16s; } .hy-hero > *:nth-child(4) { animation-delay:.24s; } .hy-hero > *:nth-child(n+5) { animation-delay:.32s; }
+    .hy-card { transition:transform .2s ease, border-color .2s ease; }
+    .hy-card:hover { transform:translateY(-3px); border-color:#E2500A; }
+    .hy-card:active { transform:scale(.98); }
+    button { transition:transform .12s ease, background-color .15s ease, opacity .15s ease; }
+    button:not(:disabled):active { transform:scale(.96); }
+    .hy-bubble { animation:nzBubble .22s ease-out both; }
+    .progress-steps .step::before { transition:background-color .3s ease, transform .3s ease; }
+    .progress-steps .step.current::before { animation:nzDot 1.6s ease-in-out infinite; }
+    @keyframes nzDot { 0%,100% { transform:translateX(50%) scale(1); } 50% { transform:translateX(50%) scale(1.5); } }
+    .nz-live { position:relative; display:inline-block; width:8px; height:8px; border-radius:50%; background:#E2500A; margin-inline-end:6px; vertical-align:middle; }
+    .nz-live::after { content:""; position:absolute; inset:0; border-radius:50%; background:#E2500A; animation:nzRing 1.6s ease-out infinite; }
+    #sup-open { animation:nzRise .4s ease-out both; }
+    @media (prefers-reduced-motion: reduce) {
+      .hy-hero > *, .hy-bubble, #sup-open, .progress-steps .step.current::before, .nz-live::after { animation:none !important; }
+      .hy-card, button { transition:none !important; }
+      .hy-card:hover, .hy-card:active, button:not(:disabled):active { transform:none !important; }
+    }
     .wa-bg { background:#F6EFE7; }
     html[data-theme="dark"] .wa-bg { background:#111827; }
     .wa-bar { display:flex; gap:.5rem; align-items:center; padding:.5rem .6rem; background:var(--surface); border-top:1px solid var(--line); }
@@ -1439,7 +1462,7 @@ const HY_BUILD="20261128-1";
         '</div></div>';
     }
 
-    function statusBadge(st) { const m = STATUS_MAP[st] || STATUS_MAP.requested; return '<span class="badge-anim text-xs font-bold px-2.5 py-1 rounded-full ' + m.color + '">' + m.label + '</span>'; }
+    function statusBadge(st) { const m = STATUS_MAP[st] || STATUS_MAP.requested; return '<span class="badge-anim text-xs font-bold px-2.5 py-1 rounded-full ' + m.color + '">' + (st === 'in_transit' ? '<i class="nz-live"></i>' : '') + m.label + '</span>'; }
     const COORD_RE = /\s*\(?\s*-?\d+\.\d+\s*[,،]\s*-?\d+\.\d+\s*\)?/;
     function nearestLocName(lat, lng) {
       let best = null, bd = 1e9; const t = x => x * Math.PI / 180;
