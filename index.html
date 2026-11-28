@@ -436,9 +436,13 @@ const HY_BUILD="20261128-1";
           <div class="wz-step on" id="wz1">
           <div class="wz-title"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> من وإلى</div>
           <div>
-            <label class="wz-small">مكان استلام الطرد</label>
+            <label class="wz-small">من فين الطيار يستلم؟ (مطعم أو محل أو أي مكان)</label>
             <div class="grid grid-cols-1 gap-2 text-xs font-bold" id="pickup-modes">
-              <button type="button" data-mode="current" onclick="locateMe()" class="pm-btn py-2 rounded-xl border bg-orange-500 text-white border-orange-500"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> موقعي الحالي</button>
+              <div class="relative">
+                <input id="pk-q" autocomplete="off" placeholder="ابحث باسم المكان: مطعم، محل، صيدلية..." oninput="pkSearchDebounce()" onkeydown="if(event.key==='Enter'){event.preventDefault();pkSearch()}" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold" />
+                <div id="pk-results" class="hidden mt-1 border border-slate-200 rounded-xl overflow-hidden bg-white divide-y divide-slate-100"></div>
+              </div>
+              <button type="button" data-mode="map" onclick="pkPickOnMap()" class="pm-btn py-2 rounded-xl border bg-white text-slate-600 border-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> أو اختار من الخريطة</button>
             </div>
             <p id="pickup-hint" class="hidden mt-2 text-xs rounded-lg px-3 py-2"></p>
           </div>
@@ -2820,7 +2824,7 @@ const HY_BUILD="20261128-1";
 
 
     /* ---------- Pickup location ---------- */
-    let pickup = { mode: "current", coords: null, label: "" };
+    let pickup = { mode: "map", coords: null, label: "" };
     function fmtCoords(c) { return Number(c[0]).toFixed(4) + ", " + Number(c[1]).toFixed(4); }
     function setPickupHint(text, cls) {
       const el = document.getElementById("pickup-hint");
@@ -2842,6 +2846,42 @@ const HY_BUILD="20261128-1";
       }
       updateMapAndPrice();
       renderOriginLabel();
+    }
+    /* بحث عن مكان الاستلام بالاسم (OpenStreetMap / Nominatim، مجاني) */
+    let pkTimer = null, pkSeq = 0;
+    function pkSearchDebounce() { clearTimeout(pkTimer); pkTimer = setTimeout(pkSearch, 700); }
+    function pkPickOnMap() {
+      setPickupMode("map"); mapTarget = "origin";
+      const m = document.getElementById("map"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" });
+      toast("اضغط على الخريطة مكان الاستلام.");
+    }
+    async function pkSearch() {
+      const q = (document.getElementById("pk-q").value || "").trim(), box = document.getElementById("pk-results");
+      if (q.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const my = ++pkSeq, ql = q.toLowerCase();
+      const own = (data.stores || []).filter(s => s.lat != null && s.lng != null && (s.name || "").toLowerCase().includes(ql)).slice(0, 4).map(s => ({ name: s.name, sub: (s.address || "") + " · من محلات نيزك", lat: Number(s.lat), lng: Number(s.lng) }));
+      box.classList.remove("hidden");
+      const draw = (arr, note) => { if (my !== pkSeq) return; window.__pk = arr; box.innerHTML = arr.length ? arr.map((r, i) => '<button type="button" onclick="pkChoose(' + i + ')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50"><div class="text-sm font-bold text-slate-800">' + esc(r.name) + '</div><div class="text-[11px] font-normal text-slate-500">' + esc(r.sub || "") + '</div></button>').join("") : '<div class="px-3 py-3 text-xs text-slate-500">' + esc(note || "مفيش نتايج. جرّب اسم تاني أو اختار من الخريطة.") + '</div>'; };
+      draw(own, "بنبحث...");
+      try {
+        const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+        const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=ar&countrycodes=eg&viewbox=31.2,31.65,32.0,31.2&bounded=1&q=" + encodeURIComponent(q);
+        const arr = await (await fetch(url, { signal: ctl.signal })).json();
+        const osm = arr.map(r => { const a = r.address || {}; const nm = r.name || (r.display_name || "").split(",")[0];
+          const sub = [a.road, a.suburb || a.neighbourhood || a.village || a.town || a.city_district, a.city || a.town || a.county].filter(Boolean); 
+          return { name: nm, sub: sub.filter((x, i) => sub.indexOf(x) === i).join("، "), lat: Number(r.lat), lng: Number(r.lon) }; }).filter(r => r.name);
+        draw(own.concat(osm), "");
+      } catch (e) { draw(own, "تعذر البحث دلوقتي. اختار من الخريطة."); }
+    }
+    function pkChoose(i) {
+      const r = (window.__pk || [])[i]; if (!r) return;
+      pickup.mode = "map"; pickup.src = "map"; pickup.coords = [r.lat, r.lng]; pickup.label = r.name + (r.sub ? " - " + r.sub : "");
+      document.querySelectorAll(".pm-btn").forEach(b => { b.className = "pm-btn py-2 rounded-xl border " + (b.dataset.mode === "map" ? "bg-orange-500 text-white border-orange-500" : "bg-white text-slate-600 border-slate-300"); });
+      document.getElementById("origin").classList.add("hidden");
+      document.getElementById("pk-q").value = r.name; const box = document.getElementById("pk-results"); box.classList.add("hidden");
+      setPickupHint("الاستلام من: " + pickup.label, "bg-purple-50 text-purple-800");
+      updateMapAndPrice(); renderOriginLabel();
+      try { map.setView(pickup.coords, 16); } catch (e) {}
     }
     function renderOriginLabel() {
       let el = document.getElementById("origin-custom");
