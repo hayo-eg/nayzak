@@ -1453,6 +1453,17 @@ const HY_BUILD="20261128-1";
       return Object.keys(cart.lines).map(id => { const it = (data.storeItems || []).find(x => x.id === id); return it ? { name: it.name, price: it.price, qty: cart.lines[id] } : null; }).filter(Boolean);
     }
     function cartCount() { return Object.values(cart.lines).reduce((a, n) => a + n, 0); }
+    function storeMenuCount(storeId) {
+      const cats = (data.storeCats || []).filter(c => c.store_id === storeId).map(c => c.id);
+      return (data.storeItems || []).filter(i => cats.indexOf(i.category_id) >= 0).length;
+    }
+    function focusOrderText() {
+      const st = (data.stores || []).find(s => s.id === catState.storeId);
+      const el = document.getElementById("orderText");
+      if (el && st) { el.value = "أوردر من " + st.name + ": "; }
+      document.getElementById("wz2").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (el) setTimeout(() => el.focus(), 400);
+    }
     function syncTotals(deliveryPrice) {
       const it = cartTotal();
       const rowEl = document.getElementById("calc-items-row");
@@ -1491,6 +1502,7 @@ const HY_BUILD="20261128-1";
           return '<button onclick="openStore(\'' + esc(s.id) + '\')" class="text-right border border-slate-200 rounded-2xl p-4 space-y-1 hover:shadow-md transition bg-white">' +
             '<div class="font-extrabold text-slate-800">' + esc(s.name) + '</div>' +
             '<div class="text-xs text-slate-500">' + esc(s.address || "") + '</div>' +
+            (storeMenuCount(s.id) ? '' : '<div class="text-[11px] font-bold text-slate-400">المنيو لسه بيتجهز</div>') +
             (offs.length ? '<div class="text-xs font-bold text-orange-600">🏷️ ' + esc(offs[0].title) + '</div>' : "") +
             '</button>';
         }).join("") : emptyBox("لا توجد محلات هنا لسه."));
@@ -1507,9 +1519,10 @@ const HY_BUILD="20261128-1";
       setHTML(viewEl,
         '<div class="flex items-center justify-between"><h3 class="font-extrabold text-slate-800">' + esc(st.name) + '</h3><button onclick="closeStore()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">← كل المحلات</button></div>' +
         (st.address ? '<p class="text-xs text-slate-500">' + esc(st.address) + '</p>' : "") +
+        (st.note && cats.length ? '<p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">' + esc(st.note) + '</p>' : "") +
         offs.map(o => '<div class="text-xs font-bold bg-orange-50 border border-orange-200 text-orange-700 rounded-xl px-3 py-2">🏷️ ' + esc(o.title) + (o.ends_at ? ' · حتى ' + esc(o.ends_at.slice(0, 10)) : "") + '</div>').join("") +
         (cats.length ? '<div class="flex gap-2 flex-wrap">' + cats.map(c => '<button onclick="setCat(\'' + esc(c.id) + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.catId === c.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-300") + '">' + esc(c.name) + '</button>').join("") + '</div>' : "") +
-        '<div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">' +
+        (cats.length ? '<div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">' +
           (items.length ? items.map(i => {
             const q = cart.lines[i.id] || 0;
             return '<div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-white">' +
@@ -1520,7 +1533,11 @@ const HY_BUILD="20261128-1";
                 '<button onclick="bumpItem(\'' + esc(i.id) + '\',1)" class="w-7 h-7 rounded-lg bg-orange-500 text-white font-extrabold">+</button></div>' : "") +
               '</div>';
           }).join("") : '<div class="px-3 py-4 text-center text-xs text-slate-400">لا توجد أصناف في هذا القسم بعد.</div>') +
-        '</div>' +
+        '</div>' :
+          '<div class="border border-dashed border-slate-300 rounded-2xl p-4 text-center space-y-3 bg-white">' +
+            '<div class="text-xs text-slate-500">' + esc(st.note || "المنيو لسه بيتجهز — اطلب بالاسم أو اكتب أوردرك.") + '</div>' +
+            '<button onclick="focusOrderText()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm">اكتب أوردرك ←</button>' +
+          '</div>') +
         (lines.length ? '<div class="border border-orange-200 bg-orange-50 rounded-2xl p-3 space-y-2">' +
           lines.map(x => '<div class="flex justify-between text-xs text-slate-700"><span>' + esc(String(x.qty)) + ' × ' + esc(x.name) + '</span><span class="tabular-nums">' + fmt(x.price * x.qty) + ' ج.م</span></div>').join("") +
           '<div class="flex justify-between text-sm font-extrabold text-slate-900 border-t border-orange-200 pt-2"><span>إجمالي الأصناف</span><span class="tabular-nums">' + fmt(tot) + ' ج.م</span></div>' +
