@@ -677,6 +677,7 @@ const HY_BUILD="20261128-1";
       <div class="bg-white rounded-2xl border border-slate-200 p-5">
         <h3 class="font-extrabold text-slate-800 mb-1">عمولة نيزك</h3>
         <p class="text-xs text-slate-500 mb-3">من كل توصيلة بتحتفظ برسوم التوصيل كلها ما عدا 10 ج.م بس عمولة نيزك. حوّل المستحق عليك من هنا بعد ما تقبض من العميل.</p>
+        <div id="driver-settle" class="space-y-3 mb-3"></div>
         <div id="driver-commission" class="space-y-3"></div>
       </div>
 
@@ -745,7 +746,7 @@ const HY_BUILD="20261128-1";
         <form class="grid grid-cols-1 sm:grid-cols-3 gap-2" onsubmit="return saveSettings(event)">
           <label class="text-xs font-bold">عمولة نيزك الثابتة (ج.م لكل توصيلة)<input id="st-pct" type="number" min="0" max="100" step="1" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
           <label class="text-xs font-bold">رقم إنستا باي<input id="st-insta" dir="ltr" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
-          <label class="text-xs font-bold">رقم فودافون كاش<input id="st-voda" dir="ltr" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
+          <label class="text-xs font-bold">رقم فودافون كاش (يظهر للطيارين للتحويل)<input id="st-voda" dir="ltr" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
           <button class="sm:col-span-3 py-2 rounded-xl bg-slate-900 text-white font-bold text-sm">حفظ الإعدادات</button>
         </form>
       </div>
@@ -1168,7 +1169,7 @@ const HY_BUILD="20261128-1";
       if (!so.error) data.stores = so.data || [];
       if (!ct.error) data.storeCats = ct.data || [];
       if (!it.error) data.storeItems = it.data || [];
-      if (!of.error) data.offers = of.data || []; loadAds();
+      if (!of.error) data.offers = of.data || []; loadAds(); loadSettlements();
       const mine = data.profiles.find(p => p.id === me.id); if (mine) me = mine;
     }
     async function refreshAndRender(manual) {
@@ -1235,6 +1236,7 @@ const HY_BUILD="20261128-1";
       } finally { if (cbtn) { cbtn.disabled = false; cbtn.classList.remove("is-loading"); } }
     }
     const acceptShipment = async id => {
+      if (cmBlocked()) return toast("عليك عمولة نيزك لسه متأكدتش. حوّلها وارفع الإثبات الأول.");
       if (!driverOnline) return toast("فعّل وضع (متصل) أولاً لاستقبال الطلبات.");
       const rp = await getRiderPos();
       if (!rp.pos) { driverOnline = false; renderAll(); return toast(gpsHintMessage(rp.error)); }
@@ -1347,20 +1349,61 @@ const HY_BUILD="20261128-1";
     function commissionBlockShipper(s) { return ""; }
     function commissionBlockRider(s) {
       if (s.status !== "delivered" || s.payment !== "cash" || !(s.commission_amount > 0)) return "";
-      const id = esc(s.id), amt = fmt(s.commission_amount) + " ج.م";
-      if (s.commission_status === "confirmed") return '<div class="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2">تم تأكيد عمولة نيزك (' + amt + '). شكراً!</div>';
-      if (s.commission_status === "proof_sent") return '<div class="text-xs font-bold text-amber-700 bg-amber-50 rounded-lg px-3 py-2">وصلنا إثبات تحويل العمولة (' + amt + '). بانتظار تأكيد الإدارة.</div>';
-      const st = data.settings || {}, ins = st.instapay_number, vod = st.vodafone_cash_number;
-      const num = (lbl, v) => '<div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold">' + lbl + '</span><span dir="ltr" class="font-extrabold tabular-nums">' + (v ? esc(v) : "قريباً") + '</span></div>';
-      return '<div class="cm-box">' +
-        (s.commission_status === "rejected" ? '<p class="text-xs font-bold text-red-700 bg-red-50 rounded-lg px-3 py-2">الإدارة لم تقبل الإثبات السابق. ارفع صورة التحويل الصحيحة.</p>' : '') +
-        '<p class="text-xs font-extrabold">حوّل عمولة نيزك ' + amt + ' عن التوصيلة دي</p>' +
-        num("إنستا باي", ins) + num("فودافون كاش", vod) +
-        '<div class="grid grid-cols-2 gap-2 text-xs font-bold"><label class="wz-opt" style="flex-direction:row;justify-content:center"><input type="radio" name="cmch-' + id + '" value="instapay" checked /> إنستا باي</label><label class="wz-opt" style="flex-direction:row;justify-content:center"><input type="radio" name="cmch-' + id + '" value="vodafone" /> فودافون كاش</label></div>' +
-        '<input id="cmf-' + id + '" type="file" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-1.5" />' +
-        '<input id="cmr-' + id + '" maxlength="40" dir="ltr" placeholder="رقم العملية (اختياري)" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" />' +
-        '<button id="cmb-' + id + '" onclick="submitCommissionProof(\'' + id + '\')" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold disabled:opacity-60">إرسال صورة التحويل</button>' +
-        '<div id="cmm-' + id + '" class="hidden text-xs font-bold rounded-lg px-3 py-2"></div></div>';
+      const amt = fmt(s.commission_amount) + " ج.م";
+      if (s.commission_status === "confirmed") return '<div class="text-xs font-bold text-emerald-700">تم تأكيد عمولة نيزك (' + amt + ')</div>';
+      if (s.commission_status === "proof_sent") return '<div class="text-xs font-bold text-amber-700">إثبات التحويل (' + amt + ') بانتظار تأكيد الإدارة</div>';
+      return '<div class="text-xs font-bold text-red-700">عمولة مستحقة ' + amt + (s.commission_status === "rejected" ? " (الإثبات السابق مرفوض)" : "") + '</div>';
+    }
+    /* تسوية العمولة: كل المستحق في تحويل واحد */
+    const cmUnconfirmed = () => (data.shipments || []).filter(s => s.status === "delivered" && s.rider_id === me.id && (s.commission_amount || 0) > 0 && ["awaiting_proof", "rejected", "proof_sent"].includes(s.commission_status));
+    const cmOwedNow = () => cmUnconfirmed().filter(s => s.commission_status !== "proof_sent");
+    function cmBlocked() { return me && me.role === "rider" && cmUnconfirmed().length > 0; }
+    function renderRiderSettle() {
+      const el = document.getElementById("driver-settle"); if (!el || !me) return;
+      const owed = cmOwedNow(), pend = cmUnconfirmed().filter(s => s.commission_status === "proof_sent");
+      const sum = a => a.reduce((x, s) => x + (s.commission_amount || 0), 0);
+      const vod = (data.settings || {}).vodafone_cash_number;
+      const conf = (data.shipments || []).filter(s => s.rider_id === me.id && s.commission_status === "confirmed" && (s.commission_amount || 0) > 0);
+      let h = "";
+      if (owed.length) {
+        h += '<div class="border border-red-200 bg-red-50 rounded-xl p-3 space-y-2"><div class="text-sm font-extrabold text-red-700">عليك ' + fmt(sum(owed)) + ' ج.م عمولة نيزك (' + owed.length + ' توصيلة)</div>' +
+          '<p class="text-xs text-slate-600">لازم تحوّلها قبل ما تقبل طلب جديد. الطلبات لسه بتظهرلك عادي.</p>' +
+          '<div class="flex items-center justify-between gap-2 text-xs bg-white rounded-lg px-3 py-2 border border-slate-200"><span class="font-bold">فودافون كاش</span><span class="flex items-center gap-2"><span dir="ltr" class="font-extrabold tabular-nums">' + (vod ? esc(vod) : "قريباً") + '</span>' +
+          (vod ? '<button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(vod) + '\');toast(\'اتنسخ الرقم\')" class="px-2 py-1 rounded bg-slate-100 font-bold">نسخ</button>' : "") + '</span></div>' +
+          '<input id="stl-f" type="file" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-1.5 bg-white" />' +
+          '<input id="stl-r" maxlength="40" dir="ltr" placeholder="رقم العملية (اختياري)" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" />' +
+          '<button id="stl-b" onclick="submitSettlement()" class="w-full py-2.5 rounded-xl bg-orange-500 text-white text-sm font-extrabold disabled:opacity-60">حوّلت ' + fmt(sum(owed)) + ' ج.م، ابعت الإثبات</button>' +
+          '<div id="stl-m" class="hidden text-xs font-bold rounded-lg px-3 py-2"></div></div>';
+      } else if (pend.length) {
+        h += '<div class="border border-amber-200 bg-amber-50 rounded-xl p-3 text-sm font-bold text-amber-800">وصلنا إثبات تحويل ' + fmt(sum(pend)) + ' ج.م. بنراجعه، وبعد التأكيد تقدر تقبل طلب جديد.</div>';
+      } else {
+        h += '<div class="border border-emerald-200 bg-emerald-50 rounded-xl p-3 text-sm font-bold text-emerald-800">مفيش عمولة مستحقة عليك. تقدر تقبل طلبات.</div>';
+      }
+      h += '<div class="text-xs text-slate-500">عمولات اتأكدت: ' + fmt(sum(conf)) + ' ج.م (' + conf.length + ' توصيلة)</div>';
+      setHTML(el, h);
+    }
+    function stlMsg(t, ok) { const el = document.getElementById("stl-m"); if (!el) return; el.textContent = t || ""; el.className = "text-xs font-bold rounded-lg px-3 py-2 " + (t ? (ok ? "bg-amber-50 text-amber-700" : "bg-white text-red-700") : "hidden"); }
+    async function submitSettlement() {
+      const inp = document.getElementById("stl-f"), btn = document.getElementById("stl-b");
+      if (!inp || !inp.files[0]) return stlMsg("اختار صورة التحويل أولاً.");
+      btn.disabled = true; const fail = m => { stlMsg(m); btn.disabled = false; };
+      try {
+        stlMsg("جاري تجهيز الصورة...", true);
+        const file = inp.files[0]; let blob;
+        try { blob = (await readImage(file, 1100)).blob; } catch (e) { if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 3 * 1024 * 1024) blob = file; else return fail("صيغة الصورة غير مدعومة (JPG أو PNG)."); }
+        if (blob.size > 3 * 1024 * 1024) return fail("حجم الصورة كبير.");
+        const path = me.id + "/" + Date.now() + ".jpg"; let lastErr = null;
+        for (let i = 0; i < 3; i++) {
+          stlMsg("جاري رفع الصورة" + (i ? " (محاولة " + (i + 1) + ")" : "") + "...", true);
+          try { const up = await withTimeout(sb.storage.from("nayzak-settlements").upload(path, blob, { contentType: blob.type || "image/jpeg" }), 40000); if (!up.error) { lastErr = null; break; } lastErr = up.error; } catch (e) { lastErr = e; }
+          await new Promise(r => setTimeout(r, 1500));
+        }
+        if (lastErr) return fail("تعذر رفع الصورة. تأكد من الإنترنت وحاول تاني.");
+        const r = await withTimeout(sb.rpc("nayzak_submit_settlement", { p_path: path, p_ref: (document.getElementById("stl-r") || {}).value || "" }), 30000).catch(e => ({ error: e }));
+        if (r.error) return fail(errMsg(r.error));
+        toast("تم إرسال إثبات التحويل. بانتظار تأكيد الإدارة.");
+        await refreshAndRender(false);
+      } catch (e) { fail("حدث خطأ غير متوقع."); }
     }
     function cmMsg(id, t, ok) { const el = document.getElementById("cmm-" + id); if (!el) return; el.textContent = t || ""; el.className = "text-xs font-bold rounded-lg px-3 py-2 " + (t ? (ok ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700") : "hidden"); }
     async function submitCommissionProof(id) {
@@ -1391,20 +1434,20 @@ const HY_BUILD="20261128-1";
         await refreshAndRender(false);
       } catch (e) { fail("حدث خطأ غير متوقع."); }
     }
-    function renderCommissionAdmin() { try { renderSupportAdmin(); } catch (e) {} 
+    function renderCommissionAdmin() { try { renderSupportAdmin(); } catch (e) {}
       const el = document.getElementById("admin-commission"); if (!el) return;
-      const list = data.shipments.filter(s => s.status === "delivered" && (s.commission_status === "awaiting_proof" || s.commission_status === "proof_sent" || s.commission_status === "rejected"));
-      document.getElementById("cm-count").textContent = list.length ? list.length + " طلب" : "";
-      setHTML(el, list.length ? list.map(s => {
-        const id = esc(s.id), sent = s.commission_status === "proof_sent";
-        return '<div class="border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold tabular-nums">' + id + '</span><span class="text-xs font-bold">عمولة ' + fmt(s.commission_amount) + ' ج.م ثابتة (رسوم التوصيل ' + fmt(s.price) + ')</span></div>' +
-          '<div class="text-xs text-slate-500">' + routeText(s) + '</div>' +
-          (sent ? '<div class="text-xs">' + (s.commission_channel === "vodafone" ? "فودافون كاش" : "إنستا باي") + (s.commission_ref ? ' · رقم العملية: <span dir="ltr" class="font-bold">' + esc(s.commission_ref) + '</span>' : '') + '</div>' +
-            '<div class="flex gap-2"><button onclick="viewPrivate(\'proofs\',\'' + esc(s.commission_proof_path) + '\',\'إثبات تحويل ' + id + '\')" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">عرض الصورة</button>' +
-            '<button onclick="reviewCommission(\'' + id + '\', true)" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">تأكيد الاستلام</button>' +
-            '<button onclick="reviewCommission(\'' + id + '\', false)" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold">رفض</button></div>'
-            : '<div class="text-xs font-bold text-amber-700">' + (s.commission_status === "rejected" ? "تم رفض الإثبات، بانتظار صورة جديدة" : "بانتظار تحويل الطيار") + '</div>') + '</div>';
-      }).join("") : '<p class="text-xs text-slate-500">لا توجد طلبات بانتظار التأكيد.</p>');
+      const dl = data.shipments.filter(s => s.status === "delivered" && (s.commission_amount || 0) > 0);
+      const sum = st => dl.filter(s => s.commission_status === st).reduce((a, s) => a + s.commission_amount, 0);
+      const got = sum("confirmed"), wait = sum("proof_sent"), owe = sum("awaiting_proof") + sum("rejected");
+      const stl = (data.settlements || []).filter(x => x.status === "pending");
+      document.getElementById("cm-count").textContent = stl.length ? stl.length + " تحويل بانتظار التأكيد" : "";
+      const box = (l, v, c) => '<div class="rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-bold text-slate-500">' + l + '</div><div class="text-lg font-extrabold tabular-nums ' + c + '">' + fmt(v) + ' ج.م</div></div>';
+      setHTML(el, '<div class="grid grid-cols-3 gap-2">' + box("استلمتها", got, "text-emerald-600") + box("بانتظار تأكيدك", wait, "text-amber-600") + box("لسه على الطيارين", owe, "text-red-600") + '</div>' +
+        (stl.length ? stl.map(x => '<div class="border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold text-sm">' + esc(driverLabel(x.rider_id)) + '</span><span class="text-sm font-extrabold tabular-nums">' + fmt(x.amount) + ' ج.م · ' + x.order_ids.length + ' توصيلة</span></div>' +
+          '<div class="text-xs">فودافون كاش' + (x.ref ? ' · رقم العملية: <span dir="ltr" class="font-bold">' + esc(x.ref) + '</span>' : "") + ' · ' + esc((x.created_at || "").slice(0, 16).replace("T", " ")) + '</div>' +
+          '<div class="flex gap-2"><button onclick="viewPrivate(\'nayzak-settlements\',\'' + esc(x.proof_path) + '\',\'إثبات تحويل ' + fmt(x.amount) + ' ج.م\')" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">عرض الصورة</button>' +
+          '<button onclick="reviewSettlement(\'' + esc(x.id) + '\', true)" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">تأكيد الاستلام</button>' +
+          '<button onclick="reviewSettlement(\'' + esc(x.id) + '\', false)" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold">رفض</button></div></div>').join("") : '<p class="text-xs text-slate-500">لا توجد تحويلات بانتظار التأكيد.</p>'));
       const f = document.getElementById("admin-settings");
       if (f && !f.dataset.filled && data.settings) {
         f.dataset.filled = "1";
@@ -1412,6 +1455,11 @@ const HY_BUILD="20261128-1";
         document.getElementById("st-insta").value = data.settings.instapay_number || "";
         document.getElementById("st-voda").value = data.settings.vodafone_cash_number || "";
       }
+    }
+    const reviewSettlement = (id, ok) => rpc("nayzak_admin_review_settlement", { p_id: id, p_ok: ok }, ok ? "تم تأكيد الاستلام. الطيار يقدر يقبل طلبات." : "تم رفض الإثبات.").then(loadSettlements);
+    async function loadSettlements() {
+      try { const r = await sb.from("nayzak_settlements").select("*").order("created_at", { ascending: false }).limit(200); if (!r.error) data.settlements = r.data || []; } catch (e) {}
+      try { renderCommissionAdmin(); } catch (e) {}
     }
     const reviewCommission = (id, ok) => rpc("nayzak_admin_review_commission", { p_id: id, p_ok: ok }, ok ? "تم تأكيد العمولة وظهر الطلب للطيارين." : "تم رفض الإثبات.");
     async function saveSettings(ev) {
@@ -1720,6 +1768,7 @@ const HY_BUILD="20261128-1";
       const rated = done.filter(s => s.rating);
       document.getElementById("driver-wallet").innerText = fmt(done.reduce((a, s) => a + (s.earning || 0), 0));
       document.getElementById("driver-trips-count").innerText = done.length + " رحلة" + (rated.length ? " · ★ " + (rated.reduce((a, s) => a + s.rating, 0) / rated.length).toFixed(1) : "");
+      renderRiderSettle();
       const cmEl = document.getElementById("driver-commission");
       if (cmEl) {
         const owed = done.filter(s => s.payment === "cash" && (s.commission_amount || 0) > 0);
@@ -1875,7 +1924,7 @@ const HY_BUILD="20261128-1";
       if (!so.error) data.stores = so.data || [];
       if (!ct.error) data.storeCats = ct.data || [];
       if (!it.error) data.storeItems = it.data || [];
-      if (!of.error) data.offers = of.data || []; loadAds();
+      if (!of.error) data.offers = of.data || []; loadAds(); loadSettlements();
       renderCatalog(); renderAdminStores();
     }
     async function admAddStore(ev) {
