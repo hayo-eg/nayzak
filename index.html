@@ -140,10 +140,19 @@ const HY_BUILD="20261128-1";
     .hy-sheet { background:var(--bg-1); color:var(--text); }
     html[data-theme="dark"] .hy-sheet { background:var(--bg-1); }
     .hy-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.8rem 1rem; background:var(--surface); border-bottom:1px solid var(--line); }
-    .hy-bubble { max-width:80%; padding:.55rem .8rem; border-radius:1rem; font-size:.9rem; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
-    .hy-bubble.me { background:var(--accent-gradient); color:var(--on-accent); align-self:flex-start; border-bottom-right-radius:.3rem; }
-    .hy-bubble.them { background:var(--surface); border:1px solid var(--line); color:var(--text); align-self:flex-end; border-bottom-left-radius:.3rem; }
-    .hy-bubble.sys { background:transparent; color:var(--text-muted); align-self:center; font-size:.75rem; text-align:center; }
+    .hy-bubble { position:relative; max-width:80%; padding:.4rem .7rem .3rem; border-radius:.75rem; font-size:.9rem; line-height:1.55; white-space:pre-wrap; word-break:break-word; box-shadow:0 1px 1px rgba(0,0,0,.08); }
+    .hy-bubble.me { background:#FFE3CC; color:#1f2937; align-self:flex-start; border-top-right-radius:.2rem; }
+    .hy-bubble.them { background:#fff; color:var(--text); align-self:flex-end; border-top-left-radius:.2rem; }
+    html[data-theme="dark"] .hy-bubble.me { background:#7a3a12; color:#fff; }
+    html[data-theme="dark"] .hy-bubble.them { background:#1f2937; color:#fff; }
+    .hy-bubble.sys { background:#fff3; box-shadow:none; color:var(--text-muted); align-self:center; font-size:.72rem; text-align:center; padding:.2rem .7rem; border-radius:999px; }
+    .hy-time { display:block; font-size:.62rem; opacity:.6; margin-top:1px; text-align:end; }
+    .wa-bg { background:#F6EFE7; }
+    html[data-theme="dark"] .wa-bg { background:#111827; }
+    .wa-bar { display:flex; gap:.5rem; align-items:center; padding:.5rem .6rem; background:var(--surface); border-top:1px solid var(--line); }
+    .wa-bar input { flex:1; border:1px solid var(--line); border-radius:999px; padding:.6rem 1rem; font-size:.9rem; background:var(--bg-1); color:var(--text); }
+    .wa-send { width:42px; height:42px; border-radius:50%; background:#E2500A; color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+    .wa-send svg { width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transform:scaleX(-1); }
     #chat-msgs { display:flex; flex-direction:column; }
     .hy-badge { display:inline-block; min-width:1.2rem; padding:0 .35rem; margin-inline-start:.3rem; border-radius:999px; background:var(--danger); color:#fff; font-size:.7rem; line-height:1.2rem; text-align:center; }
     .hy-pin { width:26px; height:26px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(0,0,0,.35); border:2px solid #fff; }
@@ -351,11 +360,11 @@ const HY_BUILD="20261128-1";
   <!-- ===== المحادثة ===== -->
   <div id="chat-modal" class="hidden fixed inset-0 z-[65] flex flex-col no-print hy-sheet">
     <div class="hy-sheet-head"><div><h3 id="chat-title" class="font-extrabold">المحادثة</h3><p id="chat-sub" class="text-xs" style="color:var(--text-muted)"></p></div><button type="button" class="hy-toggle" onclick="closeChat()" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="chat-msgs" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+    <div id="chat-msgs" class="flex-1 overflow-y-auto p-4 space-y-1.5 wa-bg"></div>
     <div id="chat-err" class="hidden text-xs font-bold px-4" style="color:var(--danger)"></div>
-    <form id="chat-form" class="p-3 flex gap-2" onsubmit="return sendChat(event)">
-      <input id="chat-input" maxlength="1000" autocomplete="off" placeholder="اكتب رسالتك..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2.5" />
-      <button id="chat-send" class="px-5 rounded-xl bg-orange-500 font-extrabold text-sm">إرسال</button>
+    <form id="chat-form" class="wa-bar" onsubmit="return sendChat(event)">
+      <input id="chat-input" maxlength="1000" autocomplete="off" placeholder="اكتب رسالة" />
+      <button id="chat-send" class="wa-send" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M3 11.5L21 3l-6.5 18-3-7.5z"/></svg></button>
     </form>
   </div>
   <!-- ===== تتبع الرحلة ===== -->
@@ -888,16 +897,16 @@ const HY_BUILD="20261128-1";
       <p class="font-extrabold text-sm">مساعد نيزك</p>
       <button id="sup-close" type="button" class="text-slate-400 font-extrabold px-2">✕</button>
     </div>
-    <div id="sup-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
+    <div id="sup-msgs" class="flex-1 overflow-y-auto p-3 space-y-1.5 text-sm wa-bg"></div>
     <div id="sup-chips" class="px-3 pb-1 flex flex-wrap gap-1.5">
       <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">أوردري متأخر</button>
       <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">الطيار مش بيرد</button>
       <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">الأوردر وصل غلط أو مكسور</button>
       <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">كلّم الإدارة</button>
     </div>
-    <form id="sup-form" class="flex gap-2 p-2 border-t border-slate-100">
-      <input id="sup-input" placeholder="اكتب مشكلتك..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-      <button class="px-3 py-2 rounded-xl bg-orange-500 text-white font-extrabold text-sm">ابعت</button>
+    <form id="sup-form" class="wa-bar">
+      <input id="sup-input" placeholder="اكتب مشكلتك" />
+      <button class="wa-send" aria-label="ابعت"><svg viewBox="0 0 24 24"><path d="M3 11.5L21 3l-6.5 18-3-7.5z"/></svg></button>
     </form>
   </div>
 
@@ -2140,10 +2149,11 @@ const HY_BUILD="20261128-1";
     function supAddMsg(text, who, actions) {
       const box = document.getElementById("sup-msgs");
       const d = document.createElement("div");
-      d.className = who === "me" ? "text-left" : "text-right";
+      d.className = "flex flex-col " + (who === "me" ? "items-start" : "items-end");
       const bub = document.createElement("div");
-      bub.className = "inline-block px-3 py-2 rounded-2xl max-w-[85%] whitespace-pre-wrap " + (who === "me" ? "bg-orange-500 text-white rounded-tl-sm" : "bg-slate-100 text-slate-800 rounded-tr-sm");
+      bub.className = "hy-bubble " + (who === "me" ? "me" : "them");
       bub.textContent = text;
+      const tm = document.createElement("span"); tm.className = "hy-time"; tm.textContent = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); bub.appendChild(tm);
       d.appendChild(bub);
       if (actions) { const a = document.createElement("div"); a.className = "mt-1 space-x-1"; a.appendChild(actions); d.appendChild(a); }
       box.appendChild(d); box.scrollTop = box.scrollHeight;
@@ -2384,7 +2394,7 @@ const HY_BUILD="20261128-1";
       if (r.error || id !== chatShip) return;
       const box = document.getElementById("chat-msgs");
       const near = chatFirst || (box.scrollHeight - box.scrollTop - box.clientHeight < 80);
-      const html = r.data.map(m => m.sender_id ? '<div class="hy-bubble ' + (m.sender_id === me.id ? "me" : "them") + '">' + esc(m.body) + '<div style="font-size:.65rem;opacity:.7;margin-top:2px">' + new Date(m.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + '</div></div>' : '<div class="hy-bubble sys">' + esc(m.body) + '</div>').join("");
+      const html = r.data.map(m => m.sender_id ? '<div class="hy-bubble ' + (m.sender_id === me.id ? "me" : "them") + '">' + esc(m.body) + '<span class="hy-time">' + new Date(m.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + '</span></div>' : '<div class="hy-bubble sys">' + esc(m.body) + '</div>').join("");
       if (box.__h !== html) { box.innerHTML = html || '<div class="hy-bubble sys">ابدأ المحادثة.</div>'; box.__h = html; if (near) box.scrollTop = box.scrollHeight; }
       chatFirst = false;
       if (r.data.length) { chatSeen[id] = r.data[r.data.length - 1].id; saveLS("hy-chat-seen", chatSeen); }
