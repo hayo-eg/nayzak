@@ -399,10 +399,8 @@ const HY_BUILD="20261128-1";
           <div class="wz-title"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> من وإلى</div>
           <div>
             <label class="wz-small">مكان استلام الطرد</label>
-            <div class="grid grid-cols-3 gap-2 text-xs font-bold" id="pickup-modes">
-              
-              <button type="button" data-mode="current" onclick="setPickupMode('current')" class="pm-btn py-2 rounded-xl border"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> موقعي الحالي</button>
-              <button type="button" data-mode="map" onclick="setPickupMode('map')" class="pm-btn py-2 rounded-xl border"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z'/><path d='M9 4v14M15 6v14'/></svg> من الخريطة</button>
+            <div class="grid grid-cols-1 gap-2 text-xs font-bold" id="pickup-modes">
+              <button type="button" data-mode="current" onclick="locateMe()" class="pm-btn py-2 rounded-xl border bg-orange-500 text-white border-orange-500"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> موقعي الحالي</button>
             </div>
             <p id="pickup-hint" class="hidden mt-2 text-xs rounded-lg px-3 py-2"></p>
           </div>
@@ -467,9 +465,8 @@ const HY_BUILD="20261128-1";
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">نقطة التسليم</label>
-              <div class="grid grid-cols-2 gap-1 text-[11px] font-bold mb-1.5" id="dest-modes">
-                
-                <button type="button" data-mode="map" onclick="setDestMode('map')" class="dm-btn py-1.5 rounded-lg border"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z'/><path d='M9 4v14M15 6v14'/></svg> من الخريطة</button>
+              <div class="grid grid-cols-1 gap-1 text-[11px] font-bold mb-1.5" id="dest-modes">
+                <button type="button" data-mode="current" onclick="locateDest()" class="dm-btn py-1.5 rounded-lg border bg-orange-500 text-white border-orange-500"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/></svg> موقعي الحالي</button>
               </div>
               <select id="destination" onchange="updateMapAndPrice()" class="hidden w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 font-semibold">
                 <optgroup label="دمياط">
@@ -1099,8 +1096,8 @@ const HY_BUILD="20261128-1";
       if (cbtn) { cbtn.disabled = true; cbtn.classList.add("is-loading"); }
       try {
       const oKey = pickup.mode === "preset" ? document.getElementById("origin").value : "custom";
-      const dKey = dest.mode === "map" ? "custom" : document.getElementById("destination").value;
-      if (dKey === "custom" && !dest.coords) return toast("اضغط على الخريطة لتحديد مكان التسليم أولاً.");
+      const dKey = dest.mode === "preset" ? document.getElementById("destination").value : "custom";
+      if (dKey === "custom" && !dest.coords) return toast("فعّل تحديد الموقع (GPS) لتحديد مكان التسليم أولاً.");
       if (oKey !== "custom" && oKey === dKey) return toast("يرجى اختيار نقطة تسليم مختلفة عن نقطة الاستلام.");
       if (oKey === "custom" && !pickup.coords) return toast(pickup.mode === "current" ? "حدد موقعك الحالي أولاً أو اختر نقطة من الخريطة." : "اضغط على الخريطة لتحديد مكان الاستلام أولاً.");
       const row = {
@@ -1534,7 +1531,7 @@ const HY_BUILD="20261128-1";
       const st = (data.stores || []).find(s => s.id === cart.storeId);
       if (!st || !cartCount()) return;
       if (st.lat != null && st.lng != null) {
-        pickup.mode = "map"; pickup.coords = [Number(st.lat), Number(st.lng)]; pickup.label = st.name + (st.address ? " - " + st.address : "");
+        pickup.mode = "store"; pickup.coords = [Number(st.lat), Number(st.lng)]; pickup.label = st.name + (st.address ? " - " + st.address : "");
       }
       const desc = "أوردر من " + st.name;
       document.getElementById("cargoDesc").value = desc.slice(0, 120);
@@ -2145,8 +2142,8 @@ const HY_BUILD="20261128-1";
 
     async function init() {
       authTab("login");
-      setPickupMode("map");
-      setDestMode("map");
+      setPickupMode("current");
+      setDestMode("current");
       if (!sb) { document.getElementById("cfg-warn").classList.remove("hidden"); return; }
       const { data: s } = await sb.auth.getSession();
       if (s && s.session) await enterApp();
@@ -2162,7 +2159,7 @@ const HY_BUILD="20261128-1";
 
     function updateMapAndPrice() {
       const oKey = pickup.mode === "preset" ? document.getElementById("origin").value : "custom";
-      const dKey = dest.mode === "map" ? "custom" : document.getElementById("destination").value;
+      const dKey = dest.mode === "preset" ? document.getElementById("destination").value : "custom";
       const tKey = document.getElementById("truckType").value;
       const weight = Math.min(30, Math.max(0.5, parseFloat(document.getElementById("weight").value) || 1));
       const isBackhaul = document.getElementById("backhaul").checked;
@@ -2210,7 +2207,7 @@ const HY_BUILD="20261128-1";
 
 
     /* ---------- Pickup location ---------- */
-    let pickup = { mode: "map", coords: null, label: "" };
+    let pickup = { mode: "current", coords: null, label: "" };
     function fmtCoords(c) { return Number(c[0]).toFixed(4) + ", " + Number(c[1]).toFixed(4); }
     function setPickupHint(text, cls) {
       const el = document.getElementById("pickup-hint");
@@ -2254,12 +2251,28 @@ const HY_BUILD="20261128-1";
         updateMapAndPrice(); renderOriginLabel();
       }, () => {
         if (pickup.mode !== "current") return;
-        setPickupHint("تعذر تحديد موقعك (تأكد من إذن الموقع). يمكنك اختيار نقطة من الخريطة.", "bg-red-50 text-red-700");
+        setPickupHint("تعذر تحديد موقعك (تأكد من إذن الموقع).", "bg-red-50 text-red-700");
         renderOriginLabel();
       }, { enableHighAccuracy: true, timeout: 10000 });
     }
+    function locateDest() {
+      if (!navigator.geolocation) return setDestHint("المتصفح لا يدعم تحديد الموقع.", "bg-red-50 text-red-700");
+      setDestHint("جاري تحديد موقعك...", "bg-sky-50 text-sky-800");
+      navigator.geolocation.getCurrentPosition(pos => {
+        if (dest.mode !== "current") return;
+        dest.coords = [pos.coords.latitude, pos.coords.longitude];
+        dest.label = "موقعي الحالي (" + fmtCoords(dest.coords) + ")";
+        setDestHint("تم تحديد موقعك الحالي للتسليم.", "bg-sky-50 text-sky-800");
+        const el = document.getElementById("dest-custom"); if (el) { el.classList.remove("hidden"); el.textContent = dest.label; }
+        updateMapAndPrice();
+      }, () => {
+        if (dest.mode !== "current") return;
+        setDestHint("تعذر تحديد موقعك (تأكد من إذن الموقع).", "bg-red-50 text-red-700");
+        const el = document.getElementById("dest-custom"); if (el) el.textContent = "تعذر تحديد الموقع";
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
     /* ---------- Delivery location ---------- */
-    let dest = { mode: "map", coords: null, label: "" };
+    let dest = { mode: "current", coords: null, label: "" };
     let mapTarget = "origin";
     function setDestHint(text, cls) {
       const el = document.getElementById("dest-hint");
@@ -2280,6 +2293,7 @@ const HY_BUILD="20261128-1";
       }
       el.classList.toggle("hidden", m === "preset");
       if (m === "preset") { dest.coords = null; dest.label = ""; setDestHint(""); if (mapTarget === "dest") mapTarget = "origin"; }
+      else if (m === "current") { dest.coords = null; dest.label = ""; el.classList.remove("hidden"); el.textContent = "جاري تحديد الموقع..."; locateDest(); }
       else {
         mapTarget = "dest"; dest.coords = null; dest.label = "";
         setDestHint("اضغط على الخريطة لوضع دبوس مكان التسليم.", "bg-purple-50 text-purple-800");
