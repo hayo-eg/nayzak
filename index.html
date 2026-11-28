@@ -409,13 +409,13 @@ const HY_BUILD="20261128-1";
   <main id="app-main" class="hidden max-w-7xl mx-auto px-4 py-6">
 
     <!-- ==================== 1. SHIPPER VIEW ==================== -->
-    <section id="view-shipper" class="space-y-6">
+    <section id="view-shipper" style="display:flex;flex-direction:column;gap:1.5rem"><style>#view-shipper>#home-ads{order:0}#view-shipper>.grid{order:1}#view-shipper>.bg-white{order:2}</style>
       <div id="home-ads"></div>
       <!-- Stores catalog -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-lg text-slate-800">اطلب أي حاجة</h2>
-          <span class="hy-chip text-xs font-bold px-2.5 py-1 rounded-full">محلات نيزك</span>
+          <h2 class="font-extrabold text-lg text-slate-800">سوبر ماركت</h2>
+          <span class="hy-chip text-xs font-bold px-2.5 py-1 rounded-full">ضيف أصنافك بنفسك</span>
         </div>
         <div id="cat-areas" class="flex gap-2 flex-wrap"></div>
         <div id="cat-kinds" class="flex gap-2"></div>
@@ -428,7 +428,7 @@ const HY_BUILD="20261128-1";
         <!-- Create Shipment Form -->
         <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex items-center justify-between border-b pb-3">
-            <h2 class="font-extrabold text-lg text-slate-800">اطلب طيار دليفري</h2>
+            <h2 class="font-extrabold text-lg text-slate-800">اطلب من عندك</h2>
             <span class="hy-chip text-xs font-bold px-2.5 py-1 rounded-full">سعر فوري</span>
           </div>
 
@@ -586,7 +586,7 @@ const HY_BUILD="20261128-1";
           </div>
           <div>
             <label class="wz-small">اكتب الأوردر</label>
-            <textarea id="orderText" rows="3" placeholder="اكتب طلبك هنا زي ما هتبعته في الشات... مثال: 2 شاورما فراخ + بطاطس وسط" class="w-full border border-slate-300 rounded-2xl p-3 text-sm bg-slate-50"></textarea>
+            <textarea id="orderText" rows="3" placeholder="اكتب طلبك هنا زي ما هتبعته في الشات... مثال: 2 لبن + عيش + علبة شاي" class="w-full border border-slate-300 rounded-2xl p-3 text-sm bg-slate-50"></textarea>
             <p class="wz-sub mt-1">النص بيوصل للطيار زي ما كتبته بالظبط.</p>
           </div>
 <input type="checkbox" id="backhaul" class="hidden" />
@@ -837,7 +837,7 @@ const HY_BUILD="20261128-1";
     <section class="hy-wrap hy-hero">
       <p class="hy-eyebrow">أي حاجة توصلك لحد بابك</p>
       <h1 class="mt-3">اطلب أي حاجة،<br><span class="hy-grad-text">وطيار يوصّلها لبابك</span></h1>
-      <p class="hy-sub mx-auto">اكتب اللي انت عايزه واطلبه، وأول طيار متاح يستلمه ويوصّله لك. تقدر تختار من المحلات اللي عندنا، زي مطعم مثلاً. السعر قدامك قبل ما تأكد، وتابع الطيار لحد باب البيت.</p>
+      <p class="hy-sub mx-auto">اكتب اللي انت عايزه واطلبه، وأول طيار متاح يستلمه ويوصّله لك. تقدر كمان تختار سوبر ماركت وتضيف أصنافك بنفسك. السعر قدامك قبل ما تأكد، وتابع الطيار لحد باب البيت.</p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
         <button class="hy-btn bg-orange-500" onclick="hyShowLogin('register')">ابدأ الآن</button>
         <button class="hy-btn ghost" onclick="hyShowLogin('login')">لدي حساب، دخول</button>
@@ -845,7 +845,7 @@ const HY_BUILD="20261128-1";
     </section>
     <div class="hy-wrap" style="padding-top:0">
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1.1 1.6 2.5 1.6 2.5-.5 2.5-1.5"/></svg></div><h3 class="font-extrabold mt-3">اطلب أي حاجة</h3><p class="text-sm mt-1" style="color:var(--text-muted)">اكتب أوردرك بنفسك، أو اختار من محلات نيزك والأصناف من المنيو لو تحب.</p></div>
+        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1.1 1.6 2.5 1.6 2.5-.5 2.5-1.5"/></svg></div><h3 class="font-extrabold mt-3">اطلب أي حاجة</h3><p class="text-sm mt-1" style="color:var(--text-muted)">اكتب أوردرك بنفسك، أو اختار سوبر ماركت وضيف أصنافك بنفسك.</p></div>
         <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3 class="font-extrabold mt-3">الطيار بيشتري ويوصل</h3><p class="text-sm mt-1" style="color:var(--text-muted)">الطيار بيجيب الأوردر من المحل ويوصله لك، وانت شايف حالته خطوة بخطوة.</p></div>
         <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3 class="font-extrabold mt-3">تسليم برمز OTP</h3><p class="text-sm mt-1" style="color:var(--text-muted)">الطلب ما يتسلّم إلا بالرمز اللي معاك، فتتأكد إنه وصل للشخص الصح.</p></div>
         <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><h3 class="font-extrabold mt-3">تدفع كاش عند الباب</h3><p class="text-sm mt-1" style="color:var(--text-muted)">سعر الأصناف ورسوم التوصيل واضحين قبل التأكيد، وبتدفع للطيار لما يوصلك.</p></div>
@@ -861,7 +861,7 @@ const HY_BUILD="20261128-1";
         </div>
         <div id="hy-steps-shipper" class="grid sm:grid-cols-2 gap-4 mt-6">
           <div class="flex gap-3"><span class="hy-num">1</span><div><h3 class="font-extrabold">أنشئ حساب</h3><p class="hy-sub" style="margin-top:.2rem">برقم الجوال وكلمة مرور، من غير انتظار.</p></div></div>
-          <div class="flex gap-3"><span class="hy-num">2</span><div><h3 class="font-extrabold">اطلب الطيار</h3><p class="hy-sub" style="margin-top:.2rem">اختار المحل والأصناف، أو اكتب أوردرك بنفسك، وشوف السعر.</p></div></div>
+          <div class="flex gap-3"><span class="hy-num">2</span><div><h3 class="font-extrabold">اطلب الطيار</h3><p class="hy-sub" style="margin-top:.2rem">اكتب أوردرك بنفسك، أو اختار سوبر ماركت وضيف أصنافك، وشوف السعر.</p></div></div>
           <div class="flex gap-3"><span class="hy-num">3</span><div><h3 class="font-extrabold">طيار معتمد يقبل</h3><p class="hy-sub" style="margin-top:.2rem">الطيار بيشتري الأوردر من المحل ويوصل، وتتابع حالته أول بأول.</p></div></div>
           <div class="flex gap-3"><span class="hy-num">4</span><div><h3 class="font-extrabold">استلم وقيّم</h3><p class="hy-sub" style="margin-top:.2rem">ادّي الطيار رمز التسليم، ادفع كاش، وقيّم الأوردر.</p></div></div>
         </div>
@@ -1604,8 +1604,8 @@ const HY_BUILD="20261128-1";
 
     /* ---------- كتالوج المحلات ---------- */
     const AREAS = [["new_damietta", "دمياط الجديدة"], ["old_damietta", "دمياط القديمة"], ["ras_el_bar", "راس البر"]];
-    const KINDS = [["restaurant", "أكل وشرب"], ["supermarket", "بقالة"]];
-    let catState = { area: "new_damietta", kind: "restaurant", storeId: null, catId: null };
+    const KINDS = [["supermarket", "سوبر ماركت"]]; /* المطاعم مخفية من واجهة العميل (البيانات موجودة) */
+    let catState = { area: "new_damietta", kind: "supermarket", storeId: null, catId: null };
     let cart = { storeId: null, lines: {} };
 
     function cartTotal() { return Object.keys(cart.lines).reduce((a, id) => { const it = (data.storeItems || []).find(x => x.id === id); return it ? a + it.price * cart.lines[id] : a; }, 0); }
@@ -1653,7 +1653,7 @@ const HY_BUILD="20261128-1";
       const areasEl = document.getElementById("cat-areas"); if (!areasEl) return;
       renderHomeAds();
       setHTML(areasEl, AREAS.map(a => '<button onclick="setCatArea(\'' + a[0] + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.area === a[0] ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-300") + '">' + a[1] + '</button>').join(""));
-      setHTML(document.getElementById("cat-kinds"), KINDS.map(k => '<button onclick="setCatKind(\'' + k[0] + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.kind === k[0] ? "bg-orange-500 text-white border-orange-500" : "bg-white text-slate-600 border-slate-300") + '">' + k[1] + '</button>').join(""));
+      setHTML(document.getElementById("cat-kinds"), KINDS.length < 2 ? "" : KINDS.map(k => '<button onclick="setCatKind(\'' + k[0] + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.kind === k[0] ? "bg-orange-500 text-white border-orange-500" : "bg-white text-slate-600 border-slate-300") + '">' + k[1] + '</button>').join(""));
       const storesEl = document.getElementById("cat-stores"), viewEl = document.getElementById("cat-store-view");
       if (catState.storeId) { storesEl.classList.add("hidden"); } else { storesEl.classList.remove("hidden"); viewEl.classList.add("hidden"); }
       const list = (data.stores || []).filter(s => s.area === catState.area && s.kind === catState.kind);
@@ -1667,7 +1667,7 @@ const HY_BUILD="20261128-1";
           return '<button onclick="openStore(\'' + esc(s.id) + '\')" class="text-right border border-slate-200 rounded-2xl p-4 space-y-1 hover:shadow-md transition bg-white">' +
             '<div class="font-extrabold text-slate-800">' + esc(s.name) + '</div>' +
             '<div class="text-xs text-slate-500">' + esc(s.address || "") + '</div>' +
-            (storeMenuCount(s.id) ? '' : '<div class="text-[11px] font-bold text-slate-400">المنيو لسه بيتجهز</div>') +
+            
             (offs.length ? '<div class="text-xs font-bold text-orange-600">🏷️ ' + esc(offs[0].title) + '</div>' : "") +
             '</button>';
         }).join("") : (feat.length ? "" : emptyBox("لا توجد محلات هنا لسه."))));
@@ -1676,6 +1676,7 @@ const HY_BUILD="20261128-1";
       viewEl.classList.remove("hidden");
       const st = (data.stores || []).find(s => s.id === catState.storeId);
       if (!st) { catState.storeId = null; renderCatalog(); return; }
+      if (st.kind === "supermarket") { renderShopList(viewEl, st); return; }
       const cats = (data.storeCats || []).filter(c => c.store_id === st.id).sort((a, b) => (a.sort || 0) - (b.sort || 0));
       if (!catState.catId || !cats.find(c => c.id === catState.catId)) catState.catId = cats.length ? cats[0].id : null;
       const items = (data.storeItems || []).filter(i => i.category_id === catState.catId);
@@ -1708,6 +1709,32 @@ const HY_BUILD="20261128-1";
           '<div class="flex justify-between text-sm font-extrabold text-slate-900 border-t border-orange-200 pt-2"><span>إجمالي الأصناف</span><span class="tabular-nums">' + fmt(tot) + ' ج.م</span></div>' +
           '<button onclick="checkoutCatalog()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm">أكمل الطلب (رسوم التوصيل تتحسب في الخطوة الجاية) ←</button></div>' : "")
       );
+    }
+    /* سوبر ماركت: العميل يضيف أصنافه بنفسه، من غير أسعار */
+    let shopList = { storeId: null, items: [] };
+    function renderShopList(viewEl, st) {
+      if (shopList.storeId !== st.id) shopList = { storeId: st.id, items: [] };
+      const offs = activeOffers(st.id);
+      setHTML(viewEl,
+        '<div class="flex items-center justify-between"><h3 class="font-extrabold text-slate-800">' + esc(st.name) + '</h3><button onclick="closeStore()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">← كل السوبر ماركت</button></div>' +
+        (st.address ? '<p class="text-xs text-slate-500">' + esc(st.address) + '</p>' : "") +
+        offs.map(o => '<div class="text-xs font-bold bg-orange-50 border border-orange-200 text-orange-700 rounded-xl px-3 py-2">🏷️ ' + esc(o.title) + '</div>').join("") +
+        '<p class="text-xs text-slate-600">اكتب الأصناف اللي عايزها واحد واحد. الطيار هيشتريها ويوصّلها، وهتدفع حسابها كاش للطيار.</p>' +
+        '<form class="flex gap-2" onsubmit="return shopAdd(event)"><input id="shop-item" maxlength="60" placeholder="مثال: 2 لبن، عيش، سكر" class="flex-1 border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /><button class="px-4 rounded-xl bg-orange-500 text-white font-extrabold text-sm">إضافة</button></form>' +
+        (shopList.items.length ? '<div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden bg-white">' + shopList.items.map((x, i) =>
+          '<div class="flex items-center justify-between gap-2 px-3 py-2.5 text-sm"><span class="font-bold text-slate-800">' + esc(x) + '</span><button onclick="shopDel(' + i + ')" class="text-xs font-bold text-red-500">حذف</button></div>').join("") + '</div>' +
+          '<button onclick="shopCheckout()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm">أكمل الطلب (' + shopList.items.length + ' صنف) ←</button>' : '<div class="border border-dashed border-slate-300 rounded-2xl p-4 text-center text-xs text-slate-400">قايمتك فاضية. ضيف أول صنف.</div>'));
+    }
+    function shopAdd(ev) { ev.preventDefault(); const i = document.getElementById("shop-item"), v = i.value.trim(); if (!v) return false; shopList.items.push(v); renderCatalog(); const n = document.getElementById("shop-item"); if (n) n.focus(); return false; }
+    function shopDel(i) { shopList.items.splice(i, 1); renderCatalog(); }
+    function shopCheckout() {
+      const st = (data.stores || []).find(s => s.id === shopList.storeId); if (!st || !shopList.items.length) return;
+      if (st.lat != null && st.lng != null) { pickup.mode = "store"; pickup.coords = [Number(st.lat), Number(st.lng)]; pickup.label = st.name + (st.address ? " - " + st.address : ""); }
+      const el = document.getElementById("orderText");
+      if (el) el.value = ("أوردر من " + st.name + ":\n" + shopList.items.map(x => "- " + x).join("\n")).slice(0, 900);
+      updateMapAndPrice();
+      document.getElementById("wz1").scrollIntoView({ behavior: "smooth", block: "start" });
+      toast("نقطة الاستلام اتظبطت على " + st.name + ". حدد مكان التسليم وأكمل الطلب.");
     }
     function checkoutCatalog() {
       const st = (data.stores || []).find(s => s.id === cart.storeId);
@@ -1838,6 +1865,7 @@ const HY_BUILD="20261128-1";
       const a = (data.ads || []).find(x => x.id === id); if (!a) return;
       try { sb.rpc("nayzak_ad_event", { p_id: id, p_kind: "click" }).then(() => {}, () => {}); } catch (e) {}
       const st = a.store_id && (data.stores || []).find(s => s.id === a.store_id);
+      if (st && st.kind === "restaurant") return;
       if (st) { catState.area = st.area; catState.kind = st.kind; openStore(st.id); const c = document.getElementById("cat-stores"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       const u = safeUrl(a.link_url); if (u) window.open(u, "_blank", "noopener");
     }
@@ -1854,7 +1882,7 @@ const HY_BUILD="20261128-1";
     function renderAdminAds() {
       const el = document.getElementById("adm-ads-list"); if (!el || !me || me.role !== "admin") return;
       const sel = document.getElementById("ad-store"); 
-      if (sel && sel.options.length !== (data.stores || []).length + 1) sel.innerHTML = '<option value="">بدون محل (رابط خارجي)</option>' + (data.stores || []).map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join("");
+      if (sel && sel.options.length !== (data.stores || []).filter(s => s.kind !== "restaurant").length + 1) sel.innerHTML = '<option value="">بدون محل (رابط خارجي)</option>' + (data.stores || []).filter(s => s.kind !== "restaurant").map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join("");
       const ads = data.ads || [];
       document.getElementById("adm-ads-count").textContent = ads.length + " إعلان";
       setHTML(el, ads.length ? ads.map(a => {
