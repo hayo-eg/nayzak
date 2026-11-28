@@ -680,6 +680,10 @@ const HY_BUILD="20261128-1";
         <div class="flex items-center justify-between"><h3 class="font-extrabold">عمولات الكاش بانتظار التأكيد</h3><span id="cm-count" class="text-xs font-bold" style="color:var(--text-muted)"></span></div>
         <div id="admin-commission" class="space-y-2"></div>
       </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3" id="admin-sup-card">
+        <div class="flex items-center justify-between"><h3 class="font-extrabold">شكاوى الدعم (من مساعد نيزك)</h3><span id="sup-count" class="text-xs font-bold" style="color:var(--text-muted)"></span></div>
+        <div id="admin-support" class="space-y-2"></div>
+      </div>
       <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3" id="admin-settings">
         <h3 class="font-extrabold">إعدادات الدفع الكاش</h3>
         <form class="grid grid-cols-1 sm:grid-cols-3 gap-2" onsubmit="return saveSettings(event)">
@@ -877,6 +881,26 @@ const HY_BUILD="20261128-1";
    </div>
   </div>
 
+  <!-- Support Chat -->
+  <button id="sup-open" type="button" class="hidden fixed bottom-4 left-4 z-40 w-12 h-12 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-lg flex items-center justify-center" aria-label="مساعدة"><svg class='ic' viewBox='0 0 24 24' style="width:22px;height:22px"><path d='M4 5h16v11H9l-5 4z'/></svg></button>
+  <div id="sup-panel" class="hidden fixed bottom-20 left-4 z-40 w-80 max-w-[92vw] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col" style="height:420px;max-height:70vh">
+    <div class="flex items-center justify-between px-3 py-2 border-b border-slate-100">
+      <p class="font-extrabold text-sm">مساعد نيزك</p>
+      <button id="sup-close" type="button" class="text-slate-400 font-extrabold px-2">✕</button>
+    </div>
+    <div id="sup-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
+    <div id="sup-chips" class="px-3 pb-1 flex flex-wrap gap-1.5">
+      <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">أوردري متأخر</button>
+      <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">الطيار مش بيرد</button>
+      <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">الأوردر وصل غلط أو مكسور</button>
+      <button type="button" class="sup-chip text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">كلّم الإدارة</button>
+    </div>
+    <form id="sup-form" class="flex gap-2 p-2 border-t border-slate-100">
+      <input id="sup-input" placeholder="اكتب مشكلتك..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+      <button class="px-3 py-2 rounded-xl bg-orange-500 text-white font-extrabold text-sm">ابعت</button>
+    </form>
+  </div>
+
   <!-- Face Capture Overlay -->
   <div id="cam-overlay" class="hidden fixed inset-0 bg-slate-900/80 z-[60] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3">
@@ -984,7 +1008,7 @@ const HY_BUILD="20261128-1";
     const PHONE_DOMAIN = "phone.nayzak.app";
     const ROLE_LABEL = { admin: "مدير النظام", customer: "عميل", shop: "محل / مطعم", rider: "طيار" };
     let currentRole = "shipper", me = null, mapReady = false, pollTimer = null;
-    let data = { shipments: [], profiles: [], kycs: [], secrets: {} };
+    let data = { shipments: [], profiles: [], kycs: [], secrets: {}, tickets: [] };
     let driverOnline = false;
 
     const fmt = n => Number(n || 0).toLocaleString("en-US");
@@ -1080,6 +1104,8 @@ const HY_BUILD="20261128-1";
       const bad = [sh, pr, kc, sc].find(r => r.error);
       if (bad) { toast("تعذر تحميل البيانات: " + errMsg(bad.error)); return; }
       data.shipments = sh.data; data.profiles = pr.data; data.kycs = kc.data;
+      data.tickets = [];
+      try { const tk = await sb.from("nayzak_support_tickets").select("*").order("created_at", { ascending: false }).limit(100); if (!tk.error) data.tickets = tk.data; } catch (e) {}
       data.secrets = {}; sc.data.forEach(x => data.secrets[x.order_id] = x.otp);
       data.chatMeta = {}; if (!cm.error) cm.data.forEach(m => (data.chatMeta[m.order_id] = data.chatMeta[m.order_id] || []).push(m));
       data.settings = data.settings || {}; if (!st.error && st.data) st.data.forEach(x => data.settings[x.key] = x.value);
@@ -1309,7 +1335,7 @@ const HY_BUILD="20261128-1";
         await refreshAndRender(false);
       } catch (e) { fail("حدث خطأ غير متوقع."); }
     }
-    function renderCommissionAdmin() {
+    function renderCommissionAdmin() { try { renderSupportAdmin(); } catch (e) {} 
       const el = document.getElementById("admin-commission"); if (!el) return;
       const list = data.shipments.filter(s => s.status === "delivered" && (s.commission_status === "awaiting_proof" || s.commission_status === "proof_sent" || s.commission_status === "rejected"));
       document.getElementById("cm-count").textContent = list.length ? list.length + " طلب" : "";
@@ -1831,7 +1857,7 @@ const HY_BUILD="20261128-1";
       return false;
     }
 
-    function renderAll() {
+    function renderAll() { try { supSyncVisibility(); } catch (e) {}
       if (!me) return;
       renderShipperList(); renderDriver(); renderAdmin(); renderCatalog(); renderAdminStores(); hydrateGoodsImgs();
       syncGps(); updateGpsUI(); autoOpenChats();
@@ -2093,6 +2119,139 @@ const HY_BUILD="20261128-1";
     document.getElementById("cam-fallback").addEventListener("click", () => document.getElementById("cam-file").click());
     document.getElementById("cam-file").addEventListener("change", e => faceFileChosen(e.target));
     /* ===== end face verification ===== */
+
+    /* ===== مساعد نيزك (دعم العملاء) ===== */
+    const SUP_BAD = /هنرجع|هرجع فلوس|فلوسك هترجع|تعويض|هنعوض|خصم مجاني|كوبون/;
+    function supNorm(s) { return (s || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[ى]/g, "ي"); }
+    function supMyOrders() { return (data.shipments || []).filter(s => s.customer_id === me.id); }
+    function supActiveOrder() {
+      const st = ["in_transit", "assigned", "requested", "pending_payment"];
+      const a = supMyOrders().filter(s => st.includes(s.status));
+      return a[0] || supMyOrders()[0] || null;
+    }
+    function supOrderLine(s) {
+      if (!s) return "";
+      const lbl = (STATUS_LABELS[s.status] || {}).label || s.status;
+      let line = "أوردرك " + s.id + " (" + routeText(s) + ") حالته دلوقتي: " + lbl + ".";
+      if (s.rider_id) { const r = profileOf(s.rider_id); line += " الطيار: " + (r && r.name ? r.name : "اتعيّن") + "."; }
+      if (s.status === "in_transit") line += " الطيار في الطريق ليك.";
+      return line;
+    }
+    function supAddMsg(text, who, actions) {
+      const box = document.getElementById("sup-msgs");
+      const d = document.createElement("div");
+      d.className = who === "me" ? "text-left" : "text-right";
+      const bub = document.createElement("div");
+      bub.className = "inline-block px-3 py-2 rounded-2xl max-w-[85%] whitespace-pre-wrap " + (who === "me" ? "bg-orange-500 text-white rounded-tl-sm" : "bg-slate-100 text-slate-800 rounded-tr-sm");
+      bub.textContent = text;
+      d.appendChild(bub);
+      if (actions) { const a = document.createElement("div"); a.className = "mt-1 space-x-1"; a.appendChild(actions); d.appendChild(a); }
+      box.appendChild(d); box.scrollTop = box.scrollHeight;
+      return d;
+    }
+    function supTyping() { return supAddMsg("بيكتب...", "bot"); }
+    function supEscalateBtn(reason) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "text-xs font-extrabold px-3 py-1.5 rounded-lg bg-slate-900 text-white";
+      b.textContent = "بلّغ الإدارة";
+      b.onclick = () => supEscalate(reason);
+      return b;
+    }
+    async function supEscalate(reason, note) {
+      const s = supActiveOrder();
+      const summary = supOrderLine(s) + (note ? " الملاحظة: " + note.slice(0, 200) : "");
+      const ins = await sb.from("nayzak_support_tickets").insert({ user_id: me.id, order_id: s ? s.id : null, reason: reason, summary: summary }).catch(e => ({ error: e }));
+      if (ins.error) { supAddMsg("حصل خطأ وإحنا بنبلّغ الإدارة. جرّب تاني.", "bot"); return; }
+      supAddMsg("بلّغت الإدارة بكل التفاصيل" + (s ? " (أوردر " + s.id + ")" : "") + ". هيتابعوا معاك من هنا. متقلقش، مشيتك مسجلة.", "bot");
+    }
+    async function supAskLLM(userText) {
+      const s = supActiveOrder();
+      const ctx = {
+        order: s ? { id: s.id, status: s.status, route: routeText(s), price: s.price, rider: s.rider_id ? (profileOf(s.rider_id) || {}).name || null : null, created_at: s.created_at } : null,
+        commission_note: "عمولة نيزك 10 جنيه ثابتة على الطيار لكل توصيلة"
+      };
+      const sys = "انت مساعد دعم عملاء لتطبيق توصيل مصري اسمه نيزك. اتكلم عربي مصري بسيط وقصير (سطرين تلاتة بالكتير). استخدم بس المعلومات اللي في الـ JSON اللي معاك، وماتخترعش بيانات اوردرات. ممنوع منعا باتا توعد بفلوس ترجع او تعويض او خصم او كوبون. لو المشكلة محتاجة قرار بشري (زي فلوس او اعتذار رسمي) قول للعميل انك هتحوّل للإدارة. لو السؤال مش عن التوصيل جاوب جواب عام مفيد وقصير.";
+      const body = { model: "openai-fast", private: true, messages: [
+        { role: "system", content: sys },
+        { role: "user", content: "بيانات الطلب الحالية: " + JSON.stringify(ctx) + "\n\nرسالة العميل: " + userText }
+      ] };
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+      try {
+        const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+        clearTimeout(to);
+        if (!r.ok) return null;
+        const j = await r.json();
+        const msg = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+        if (!msg || SUP_BAD.test(supNorm(msg))) return null;
+        return msg.trim().slice(0, 500);
+      } catch (e) { clearTimeout(to); return null; }
+    }
+    async function supReply(userText) {
+      const n = supNorm(userText), s = supActiveOrder(), tp = supTyping();
+      const done = () => tp.remove();
+      const noActive = !s || s.status === "delivered" || s.status === "cancelled";
+      try {
+        if (/متاخر|متأخر|تاخير|تأخير|فين الاوردر|فين الطلب|لسه ماوصل|لسه ما وصل|مجاش|ماجاش|وصلش|م وصلش/.test(n)) {
+          if (noActive) { done(); supAddMsg("مفيش أوردر شغال عندك دلوقتي. لو عندك مشكلة في أوردر قديم بلّغ الإدارة.", "bot", supEscalateBtn("استفسار عن أوردر")); return; }
+          done();
+          supAddMsg(supOrderLine(s) + (s.status === "requested" ? " لسه مستني طيار يقبله — الطلب ظاهر لكل الطيارين القريبين." : "") + " لو لسه شايف إنه متأخر عن المعقول، أقدر أبلّغ الإدارة يتابعوه.", "bot", supEscalateBtn("أوردر متأخر"));
+          return;
+        }
+        if (/بيرد|مبيردش|مش راد|مش بيكلمني|مش واخد باله/.test(n)) {
+          if (noActive || !s.rider_id) { done(); supAddMsg("مفيش طيار متعيّن على أوردر شغال عندك دلوقتي." + (noActive ? "" : " " + supOrderLine(s)), "bot", supEscalateBtn("الطيار مش بيرد")); return; }
+          const r = profileOf(s.rider_id);
+          done();
+          supAddMsg("الطيار " + (r && r.name ? r.name : "") + " متعيّن على أوردرك " + s.id + ". جرّب تبعتله رسالة من شات الأوردر جوه التطبيق. لو مردش، بلّغ الإدارة وهيتحركوا فوراً.", "bot", supEscalateBtn("الطيار مش بيرد"));
+          return;
+        }
+        if (/غلط|مكسور|مش هو|ناقص|اتكسر|بايق|بارد|مش صح|تالف/.test(n)) {
+          done();
+          supAddMsg("متأسفين جداً لو الأوردر وصل غلط أو فيه حاجة مكسورة. اكتبلي بسرعة إيه اللي حصل بالظبط (أو ابعت 'بلّغ' على طول) وهرفع الشكوى للإدارة بتفاصيل الأوردر." + (s ? "" : " مفيش أوردر حديث عندك، بس برضه قولّي."), "bot");
+          window._supAwaitNote = "أوردر وصل غلط أو مكسور";
+          return;
+        }
+        if (/بلغ|ابلغ|ابعت للاداره|كلم الاداره|شكوى/.test(n)) { done(); await supEscalate(window._supAwaitNote || "شكوى عامة", window._supAwaitNote ? userText : null); window._supAwaitNote = null; return; }
+        if (window._supAwaitNote) { done(); await supEscalate(window._supAwaitNote, userText); window._supAwaitNote = null; return; }
+        if (/ازيك|اهلا|هاي|مرحب|سلام|صباح|مساء/.test(n)) { done(); supAddMsg("أهلاً بيك في نيزك! أقدر أساعدك في أوردر متأخر، طيار مش بيرد، أو أوردر وصل غلط. إيه مشكلتك؟", "bot"); return; }
+        const llm = await supAskLLM(userText);
+        done();
+        if (llm) supAddMsg(llm, "bot");
+        else supAddMsg("مش متأكد إني فاهمك كويس. " + (supActiveOrder() ? supOrderLine(supActiveOrder()) : "مفيش أوردر شغال عندك دلوقتي.") + " لو محتاج حد من الإدارة، بلّغهم من الزرار.", "bot", supEscalateBtn("استفسار عام"));
+      } catch (e) { done(); supAddMsg("حصل خطأ مؤقت. جرّب تاني.", "bot"); }
+    }
+    function supOpen() {
+      document.getElementById("sup-panel").classList.remove("hidden");
+      if (!document.getElementById("sup-msgs").children.length) {
+        supAddMsg("أهلاً بيك في دعم نيزك! أنا شايف أوردراتك وأقدر أساعدك فوراً. اختار مشكلتك من تحت أو اكتبها.", "bot");
+      }
+    }
+    document.getElementById("sup-open").addEventListener("click", () => document.getElementById("sup-panel").classList.contains("hidden") ? supOpen() : document.getElementById("sup-panel").classList.add("hidden"));
+    document.getElementById("sup-close").addEventListener("click", () => document.getElementById("sup-panel").classList.add("hidden"));
+    document.getElementById("sup-form").addEventListener("submit", e => { e.preventDefault(); const i = document.getElementById("sup-input"); const v = i.value.trim(); if (!v) return; i.value = ""; supAddMsg(v, "me"); supReply(v); });
+    document.querySelectorAll(".sup-chip").forEach(c => c.addEventListener("click", () => { const v = c.textContent.trim(); supAddMsg(v, "me"); supReply(v === "كلّم الإدارة" ? "بلّغ الإدارة" : v); }));
+    function supSyncVisibility() {
+      const show = !!me && me.role !== "admin";
+      document.getElementById("sup-open").classList.toggle("hidden", !show);
+      if (!show) document.getElementById("sup-panel").classList.add("hidden");
+    }
+    function renderSupportAdmin() {
+      const el = document.getElementById("admin-support"); if (!el) return;
+      const open = (data.tickets || []).filter(x => x.status === "open");
+      document.getElementById("sup-count").textContent = open.length ? open.length + " مفتوحة" : "";
+      setHTML(el, open.length ? open.map(x => {
+        const u = profileOf(x.user_id);
+        return '<div class="border border-slate-200 rounded-xl p-3 space-y-1"><div class="flex flex-wrap justify-between gap-2 text-xs font-bold"><span>' + esc((u && u.name) || "مستخدم") + ' <span dir="ltr" class="text-slate-400">' + esc((u && (u.phone || u.login_id)) || "") + '</span></span><span class="text-slate-400">' + new Date(x.created_at).toLocaleString("ar-EG") + '</span></div>' +
+          '<div class="text-xs font-extrabold text-orange-700">' + esc(x.reason || "") + (x.order_id ? ' · أوردر <span class="tabular-nums">' + esc(x.order_id) + '</span>' : '') + '</div>' +
+          '<div class="text-xs text-slate-600">' + esc(x.summary || "") + '</div>' +
+          '<button onclick="resolveTicket(' + x.id + ')" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-extrabold">تم الحل</button></div>';
+      }).join("") : '<p class="text-xs text-slate-500">لا توجد شكاوى مفتوحة.</p>');
+    }
+    async function resolveTicket(id) {
+      await sb.from("nayzak_support_tickets").update({ status: "resolved" }).eq("id", id);
+      const x = (data.tickets || []).find(y => y.id === id); if (x) x.status = "resolved";
+      renderSupportAdmin(); toast("اتقفلت الشكوى.");
+    }
+    /* ===== end support ===== */
     async function enterApp() {
       const { data: u } = await sb.auth.getUser();
       if (!u || !u.user) return;
