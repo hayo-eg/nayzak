@@ -313,7 +313,7 @@ const HY_BUILD="20261128-1";
   <header id="app-header" class="hidden sticky top-0 z-50 text-white shadow-lg no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="assets/light/hayo-icon-192.png" alt="NAYZAK" class="w-10 h-10 rounded-xl shadow hy-light-only" /><img src="assets/dark/hayo-icon-192.png" alt="NAYZAK" class="w-10 h-10 rounded-xl shadow hy-dark-only" />
+        <img src="assets/nayzak-logo-orange.png" alt="نيزك" class="h-9 w-auto" />
         <div>
           <h1 class="font-extrabold text-lg leading-tight">نيزك <span class="text-orange-400 text-xs font-semibold">دليفري</span></h1>
           <p class="text-xs text-slate-400">منصة طيارين الدليفري عند الطلب</p>
@@ -373,6 +373,18 @@ const HY_BUILD="20261128-1";
 
     <!-- ==================== 1. SHIPPER VIEW ==================== -->
     <section id="view-shipper" class="space-y-6">
+      <!-- Stores catalog -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-lg text-slate-800">اطلب من المحلات</h2>
+          <span class="hy-chip text-xs font-bold px-2.5 py-1 rounded-full">مطاعم وسوبر ماركت</span>
+        </div>
+        <div id="cat-areas" class="flex gap-2 flex-wrap"></div>
+        <div id="cat-kinds" class="flex gap-2"></div>
+        <div id="cat-stores" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="cat-store-view" class="hidden space-y-3"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         <!-- Create Shipment Form -->
@@ -537,6 +549,11 @@ const HY_BUILD="20261128-1";
             <label class="wz-small">وصف الطرد</label>
             <input type="text" id="cargoDesc" value="" placeholder="مثال: وجبة، أوراق، مفاتيح، دواء" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50" />
           </div>
+          <div>
+            <label class="wz-small">اكتب الأوردر</label>
+            <textarea id="orderText" rows="3" placeholder="اكتب طلبك هنا زي ما هتبعته في الشات... مثال: 2 شاورما فراخ + بطاطس وسط" class="w-full border border-slate-300 rounded-2xl p-3 text-sm bg-slate-50"></textarea>
+            <p class="wz-sub mt-1">النص بيوصل للطيار زي ما كتبته بالظبط.</p>
+          </div>
 <input type="checkbox" id="backhaul" class="hidden" />
           <div class="wz-nav"><button type="button" class="wz-back" onclick="goStep(1)">رجوع</button><button type="button" class="flex-1 py-3 rounded-xl bg-orange-500 text-white font-extrabold text-sm" onclick="nextStep(3)">التالي ←</button></div>
           </div>
@@ -556,9 +573,17 @@ const HY_BUILD="20261128-1";
               <span>المسافة التقديرية: <strong id="calc-dist" class="text-white tabular-nums">65 كم</strong></span>
               <span>الزمن المتوقع: <strong id="calc-time" class="text-white tabular-nums">1 س 15 د</strong></span>
             </div>
-            <div class="flex justify-between items-baseline pt-2 border-t border-slate-800">
-              <span class="text-sm text-slate-300">التكلفة التقديرية:</span>
-              <span class="text-2xl font-extrabold text-orange-400 tabular-nums"><span id="calc-price">1,450</span> ج.م</span>
+            <div class="flex justify-between text-sm pt-2 border-t border-slate-800">
+              <span class="text-slate-300">رسوم التوصيل:</span>
+              <span class="tabular-nums text-slate-100"><span id="calc-price">—</span> ج.م</span>
+            </div>
+            <div id="calc-items-row" class="hidden flex justify-between text-sm">
+              <span class="text-slate-300">إجمالي الأصناف (تدفعها للمحل عن طريق الطيار):</span>
+              <span class="tabular-nums text-slate-100"><span id="calc-items">0</span> ج.م</span>
+            </div>
+            <div class="flex justify-between items-baseline">
+              <span class="text-sm text-slate-300">الإجمالي التقديري:</span>
+              <span class="text-2xl font-extrabold text-orange-400 tabular-nums"><span id="calc-total">—</span> ج.م</span>
             </div>
           </div>
 
@@ -662,6 +687,24 @@ const HY_BUILD="20261128-1";
         </form>
       </div>
 
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between"><h3 class="font-extrabold">المتاجر والمنيوهات والعروض</h3><span id="stores-count" class="text-xs text-slate-500"></span></div>
+        <form class="grid grid-cols-2 sm:grid-cols-6 gap-2" onsubmit="return admAddStore(event)">
+          <input name="name" required placeholder="اسم المحل" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select name="kind" class="border border-slate-300 rounded-xl px-2 py-2 text-sm"><option value="restaurant">مطعم</option><option value="supermarket">سوبر ماركت</option></select>
+          <select name="area" class="border border-slate-300 rounded-xl px-2 py-2 text-sm"><option value="new_damietta">دمياط الجديدة</option><option value="old_damietta">دمياط القديمة</option><option value="ras_el_bar">راس البر</option></select>
+          <input name="address" placeholder="العنوان" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input name="lat" dir="ltr" placeholder="lat" class="border border-slate-300 rounded-xl px-2 py-2 text-sm" />
+          <input name="lng" dir="ltr" placeholder="lng" class="border border-slate-300 rounded-xl px-2 py-2 text-sm" />
+          <button class="col-span-2 sm:col-span-6 py-2 rounded-xl bg-slate-900 text-white font-bold text-sm">إضافة محل</button>
+        </form>
+        <div class="flex gap-2 items-center">
+          <label class="text-xs font-bold text-slate-500">المحل:</label>
+          <select id="adm-store-sel" onchange="admStoreSel=this.value;renderAdminStores()" class="flex-1 border border-slate-300 rounded-xl px-2 py-2 text-sm"></select>
+        </div>
+        <div id="adm-store-panel" class="space-y-3"></div>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 p-5 overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 class="font-extrabold text-slate-800">برج مراقبة العمليات والأسطول</h3>
@@ -724,7 +767,7 @@ const HY_BUILD="20261128-1";
    <!-- 1) التعريف أولاً -->
    <div id="hy-intro-view">
     <div class="max-w-6xl mx-auto px-4 pt-4 flex items-center justify-between">
-      <span><img src="assets/light/hayo-logo-no-arabic.png" alt="NAYZAK" class="h-10 w-auto hy-light-only" /><img src="assets/dark/hayo-logo-no-arabic.png" alt="NAYZAK" class="h-10 w-auto hy-dark-only" /></span>
+      <span><img src="assets/nayzak-logo-orange.png" alt="نيزك" class="h-10 w-auto" /></span>
       <div class="flex items-center gap-2"><button type="button" class="hy-toggle" onclick="hyToggleTheme()" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" class="hy-dark-only"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg viewBox="0 0 24 24" class="hy-light-only"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="hy-btn bg-orange-500" style="padding:.55rem 1.2rem" onclick="hyShowLogin('login')">دخول</button></div>
     </div>
     <section class="hy-wrap hy-hero">
@@ -778,7 +821,7 @@ const HY_BUILD="20261128-1";
     </div>
     <div class="anim-card w-full max-w-md bg-white rounded-3xl p-6 sm:p-8">
       <div class="text-center mb-6">
-        <img src="assets/light/hayo-logo.png" alt="NAYZAK نيزك" class="mx-auto h-24 w-auto hy-light-only" /><img src="assets/dark/hayo-logo.png" alt="NAYZAK نيزك" class="mx-auto h-24 w-auto hy-dark-only" />
+        <img src="assets/nayzak-logo-orange.png" alt="نيزك" class="mx-auto h-24 w-auto" />
         <h2 class="sr-only">نيزك</h2>
         <p class="text-sm text-slate-500">منصة طلب طيارين الدليفري عند الطلب</p>
       </div>
@@ -996,13 +1039,17 @@ const HY_BUILD="20261128-1";
     /* ---------- تحميل البيانات (RLS بتفلتر حسب الدور) ---------- */
     async function loadData() {
       if (!me) return;
-      const [sh, pr, kc, sc, cm, st] = await Promise.all([
+      const [sh, pr, kc, sc, cm, st, so, ct, it, of] = await Promise.all([
         sb.from("nayzak_orders").select("*").order("created_at", { ascending: false }).limit(500),
         sb.from("nayzak_profiles").select("*"),
         sb.from("nayzak_rider_kyc").select("*"),
         sb.from("nayzak_order_secrets").select("*"),
         sb.from("nayzak_messages").select("id,order_id,sender_id").order("id", { ascending: false }).limit(400),
-        sb.from("nayzak_settings").select("*")
+        sb.from("nayzak_settings").select("*"),
+        sb.from("nayzak_stores").select("*").eq("active", true),
+        sb.from("nayzak_store_categories").select("*").order("sort", { ascending: true }),
+        sb.from("nayzak_store_items").select("*").eq("active", true),
+        sb.from("nayzak_offers").select("*").eq("active", true)
       ]);
       const bad = [sh, pr, kc, sc].find(r => r.error);
       if (bad) { toast("تعذر تحميل البيانات: " + errMsg(bad.error)); return; }
@@ -1010,6 +1057,10 @@ const HY_BUILD="20261128-1";
       data.secrets = {}; sc.data.forEach(x => data.secrets[x.order_id] = x.otp);
       data.chatMeta = {}; if (!cm.error) cm.data.forEach(m => (data.chatMeta[m.order_id] = data.chatMeta[m.order_id] || []).push(m));
       data.settings = data.settings || {}; if (!st.error && st.data) st.data.forEach(x => data.settings[x.key] = x.value);
+      if (!so.error) data.stores = so.data || [];
+      if (!ct.error) data.storeCats = ct.data || [];
+      if (!it.error) data.storeItems = it.data || [];
+      if (!of.error) data.offers = of.data || [];
       const mine = data.profiles.find(p => p.id === me.id); if (mine) me = mine;
     }
     async function refreshAndRender(manual) {
@@ -1062,6 +1113,10 @@ const HY_BUILD="20261128-1";
         dest_label: dest.label,
         size_key: document.getElementById("truckType").value,
         item_desc: document.getElementById("cargoDesc").value.trim().slice(0, 120) || "طرد",
+        order_text: document.getElementById("orderText").value.trim().slice(0, 500) || null,
+        items: cartPayload(),
+        items_total: cartTotal(),
+        store_id: cart.storeId || null,
         payment: payMode === "cash" ? "cash" : "wallet"
       };
       const { data: s, error } = await sb.from("nayzak_orders").insert(row).select().single();
@@ -1381,6 +1436,113 @@ const HY_BUILD="20261128-1";
         '<button id="gpbtn-' + esc(s.id) + '" onclick="submitGoodsPhoto(\'' + esc(s.id) + '\')" class="px-3 rounded-xl bg-slate-900 text-white text-xs font-extrabold disabled:opacity-60">إرسال للعميل</button></div><div id="gpmsg-' + esc(s.id) + '" class="hidden"></div></div>';
     }
 
+    /* ---------- أوردر العميل + أصناف الكتالوج ---------- */
+    function orderDetailsBlock(s) {
+      let h = "";
+      if (s.order_text) h += '<div class="text-xs bg-orange-50 border border-orange-100 rounded-xl p-2.5 text-slate-700 whitespace-pre-line">📝 ' + esc(s.order_text) + '</div>';
+      if (s.items && s.items.length) h += '<div class="text-xs text-slate-600 space-y-0.5">' + s.items.map(x => '<div class="flex justify-between gap-2"><span>' + esc(String(x.qty)) + ' × ' + esc(x.name) + '</span><span class="tabular-nums">' + fmt(x.price * x.qty) + ' ج.م</span></div>').join("") + '</div>';
+      if ((s.items_total || 0) > 0) h += '<div class="text-xs font-bold text-slate-700">يحصّل من العميل: ' + fmt(s.price + s.items_total) + ' ج.م <span class="font-semibold text-slate-500">(أصناف ' + fmt(s.items_total) + ' + توصيل ' + fmt(s.price) + ')</span></div>';
+      return h;
+    }
+
+    /* ---------- كتالوج المحلات ---------- */
+    const AREAS = [["new_damietta", "دمياط الجديدة"], ["old_damietta", "دمياط القديمة"], ["ras_el_bar", "راس البر"]];
+    const KINDS = [["restaurant", "مطاعم"], ["supermarket", "سوبر ماركت"]];
+    let catState = { area: "new_damietta", kind: "restaurant", storeId: null, catId: null };
+    let cart = { storeId: null, lines: {} };
+
+    function cartTotal() { return Object.keys(cart.lines).reduce((a, id) => { const it = (data.storeItems || []).find(x => x.id === id); return it ? a + it.price * cart.lines[id] : a; }, 0); }
+    function cartPayload() {
+      return Object.keys(cart.lines).map(id => { const it = (data.storeItems || []).find(x => x.id === id); return it ? { name: it.name, price: it.price, qty: cart.lines[id] } : null; }).filter(Boolean);
+    }
+    function cartCount() { return Object.values(cart.lines).reduce((a, n) => a + n, 0); }
+    function syncTotals(deliveryPrice) {
+      const it = cartTotal();
+      const rowEl = document.getElementById("calc-items-row");
+      if (rowEl) { rowEl.classList.toggle("hidden", it <= 0); if (it > 0) document.getElementById("calc-items").innerText = it.toLocaleString("en-US"); }
+      const tot = document.getElementById("calc-total");
+      if (tot) tot.innerText = deliveryPrice == null ? (it > 0 ? it.toLocaleString("en-US") : "—") : (deliveryPrice + it).toLocaleString("en-US");
+    }
+    function setCatArea(a) { catState.area = a; renderCatalog(); }
+    function setCatKind(k) { catState.kind = k; renderCatalog(); }
+    function openStore(id) {
+      if (cart.storeId && cart.storeId !== id && cartCount() > 0 && !confirm("عندك أصناف في السلة من محل تاني. فتح محل جديد هيفضي السلة. متأكد؟")) return;
+      if (cart.storeId !== id) cart = { storeId: id, lines: {} };
+      catState.storeId = id; catState.catId = null; renderCatalog();
+    }
+    function closeStore() { catState.storeId = null; renderCatalog(); }
+    function setCat(c) { catState.catId = c; renderCatalog(); }
+    function bumpItem(id, d) {
+      cart.lines[id] = (cart.lines[id] || 0) + d;
+      if (cart.lines[id] <= 0) delete cart.lines[id];
+      renderCatalog(); updateMapAndPrice();
+    }
+    function activeOffers(storeId) {
+      const now = new Date().toISOString();
+      return (data.offers || []).filter(o => o.store_id === storeId && (!o.starts_at || o.starts_at <= now) && (!o.ends_at || o.ends_at >= now));
+    }
+    function renderCatalog() {
+      const areasEl = document.getElementById("cat-areas"); if (!areasEl) return;
+      setHTML(areasEl, AREAS.map(a => '<button onclick="setCatArea(\'' + a[0] + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.area === a[0] ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-300") + '">' + a[1] + '</button>').join(""));
+      setHTML(document.getElementById("cat-kinds"), KINDS.map(k => '<button onclick="setCatKind(\'' + k[0] + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.kind === k[0] ? "bg-orange-500 text-white border-orange-500" : "bg-white text-slate-600 border-slate-300") + '">' + k[1] + '</button>').join(""));
+      const storesEl = document.getElementById("cat-stores"), viewEl = document.getElementById("cat-store-view");
+      if (catState.storeId) { storesEl.classList.add("hidden"); } else { storesEl.classList.remove("hidden"); viewEl.classList.add("hidden"); }
+      const list = (data.stores || []).filter(s => s.area === catState.area && s.kind === catState.kind);
+      if (!catState.storeId) {
+        setHTML(storesEl, list.length ? list.map(s => {
+          const offs = activeOffers(s.id);
+          return '<button onclick="openStore(\'' + esc(s.id) + '\')" class="text-right border border-slate-200 rounded-2xl p-4 space-y-1 hover:shadow-md transition bg-white">' +
+            '<div class="font-extrabold text-slate-800">' + esc(s.name) + '</div>' +
+            '<div class="text-xs text-slate-500">' + esc(s.address || "") + '</div>' +
+            (offs.length ? '<div class="text-xs font-bold text-orange-600">🏷️ ' + esc(offs[0].title) + '</div>' : "") +
+            '</button>';
+        }).join("") : emptyBox("لا توجد محلات هنا لسه."));
+        return;
+      }
+      viewEl.classList.remove("hidden");
+      const st = (data.stores || []).find(s => s.id === catState.storeId);
+      if (!st) { catState.storeId = null; renderCatalog(); return; }
+      const cats = (data.storeCats || []).filter(c => c.store_id === st.id);
+      if (!catState.catId || !cats.find(c => c.id === catState.catId)) catState.catId = cats.length ? cats[0].id : null;
+      const items = (data.storeItems || []).filter(i => i.category_id === catState.catId);
+      const offs = activeOffers(st.id);
+      const lines = cartPayload(), tot = cartTotal();
+      setHTML(viewEl,
+        '<div class="flex items-center justify-between"><h3 class="font-extrabold text-slate-800">' + esc(st.name) + '</h3><button onclick="closeStore()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">← كل المحلات</button></div>' +
+        (st.address ? '<p class="text-xs text-slate-500">' + esc(st.address) + '</p>' : "") +
+        offs.map(o => '<div class="text-xs font-bold bg-orange-50 border border-orange-200 text-orange-700 rounded-xl px-3 py-2">🏷️ ' + esc(o.title) + (o.ends_at ? ' · حتى ' + esc(o.ends_at.slice(0, 10)) : "") + '</div>').join("") +
+        (cats.length ? '<div class="flex gap-2 flex-wrap">' + cats.map(c => '<button onclick="setCat(\'' + esc(c.id) + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.catId === c.id ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-300") + '">' + esc(c.name) + '</button>').join("") + '</div>' : "") +
+        '<div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">' +
+          (items.length ? items.map(i => {
+            const q = cart.lines[i.id] || 0;
+            return '<div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-white">' +
+              '<div><div class="text-sm font-bold text-slate-800">' + esc(i.name) + '</div>' +
+              '<div class="text-xs text-slate-500 tabular-nums">' + (i.price != null ? fmt(i.price) + ' ج.م' : "السعر عند الطلب") + (i.verified ? "" : ' · <span class="text-amber-600 font-semibold">سعر غير مؤكد</span>') + '</div></div>' +
+              (i.price != null ? '<div class="flex items-center gap-2">' +
+                (q ? '<button onclick="bumpItem(\'' + esc(i.id) + '\',-1)" class="w-7 h-7 rounded-lg bg-slate-100 font-extrabold">−</button><span class="tabular-nums font-extrabold text-sm">' + q + '</span>' : "") +
+                '<button onclick="bumpItem(\'' + esc(i.id) + '\',1)" class="w-7 h-7 rounded-lg bg-orange-500 text-white font-extrabold">+</button></div>' : "") +
+              '</div>';
+          }).join("") : '<div class="px-3 py-4 text-center text-xs text-slate-400">لا توجد أصناف في هذا القسم بعد.</div>') +
+        '</div>' +
+        (lines.length ? '<div class="border border-orange-200 bg-orange-50 rounded-2xl p-3 space-y-2">' +
+          lines.map(x => '<div class="flex justify-between text-xs text-slate-700"><span>' + esc(String(x.qty)) + ' × ' + esc(x.name) + '</span><span class="tabular-nums">' + fmt(x.price * x.qty) + ' ج.م</span></div>').join("") +
+          '<div class="flex justify-between text-sm font-extrabold text-slate-900 border-t border-orange-200 pt-2"><span>إجمالي الأصناف</span><span class="tabular-nums">' + fmt(tot) + ' ج.م</span></div>' +
+          '<button onclick="checkoutCatalog()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm">أكمل الطلب (رسوم التوصيل تتحسب في الخطوة الجاية) ←</button></div>' : "")
+      );
+    }
+    function checkoutCatalog() {
+      const st = (data.stores || []).find(s => s.id === cart.storeId);
+      if (!st || !cartCount()) return;
+      if (st.lat != null && st.lng != null) {
+        pickup.mode = "map"; pickup.coords = [Number(st.lat), Number(st.lng)]; pickup.label = st.name + (st.address ? " - " + st.address : "");
+      }
+      const desc = "أوردر من " + st.name;
+      document.getElementById("cargoDesc").value = desc.slice(0, 120);
+      updateMapAndPrice();
+      document.getElementById("wz1").scrollIntoView({ behavior: "smooth", block: "start" });
+      toast("نقطة الاستلام اتظبطت على " + st.name + ". حدد مكان التسليم وأكمل الطلب.");
+    }
+
     function renderShipperList() {
       const el = document.getElementById("shipper-list");
       const list = data.shipments.filter(s => s.customer_id === me.id);
@@ -1395,7 +1557,7 @@ const HY_BUILD="20261128-1";
         return '<div class="anim-card transition duration-200 hover:shadow-lg hover:-translate-y-0.5 border border-slate-200 rounded-xl p-4 space-y-2" style="animation-delay:' + Math.min(i * 70, 420) + 'ms">' +
           '<div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold tabular-nums">' + esc(s.id) + '</span>' + statusBadge(s.status) + '</div>' +
           '<div class="text-sm font-semibold text-slate-700">' + routeText(s) + '</div>' + pickupBadge(s) + progressTimeline(s) +
-          '<div class="text-xs text-slate-500">' + esc(truckLabel(s)) + ' · ' + esc(s.item_desc) + '</div>' +
+          '<div class="text-xs text-slate-500">' + esc(truckLabel(s)) + ' · ' + esc(s.item_desc) + '</div>' + orderDetailsBlock(s) +
           '<div class="text-xs text-slate-500">الطيار: ' + esc(driverLabel(s.rider_id)) + (s.rider_id ? ' · <button onclick="openDriverProfile(\'' + esc(s.rider_id) + '\')" class="underline font-bold" style="color:var(--accent-text)">ملف الطيار</button>' : '') + '</div>' + goodsBlockShipper(s) + commissionBlockShipper(s) + tripButtons(s) + rate +
           '<div class="flex flex-wrap items-center justify-between gap-2 pt-1"><span class="font-extrabold text-orange-600 tabular-nums">' + fmt(s.price) + ' ج.م</span>' + otpBox +
           '<span class="flex gap-2">' + cancelBtn + '<button onclick="openWaybill(\'' + esc(s.id) + '\')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">عرض الإيصال</button></span></div></div>';
@@ -1441,6 +1603,7 @@ const HY_BUILD="20261128-1";
           '<div class="flex justify-between"><span class="font-extrabold tabular-nums">' + esc(s.id) + '</span>' +
           '<span class="font-extrabold text-emerald-600 tabular-nums">' + fmt(Math.round(s.price * (1 - COMMISSION))) + ' ج.م</span></div>' +
           '<div class="text-sm font-semibold text-slate-700">' + routeText(s) + '</div>' + pickupBadge(s) +
+          orderDetailsBlock(s) +
           '<div class="text-xs text-slate-500">' + esc(truckLabel(s)) + ' · ' + esc(s.distance) + ' كم · ' + esc(s.item_desc) +
           (riderPos && s.origin_lat != null ? ' · <span class="font-bold text-orange-600">يبعد ' + kmBetween(riderPos, [Number(s.origin_lat), Number(s.origin_lng)]).toFixed(1) + ' كم عنك</span>' : '') + '</div>' +
           '<button onclick="acceptShipment(\'' + esc(s.id) + '\')" class="w-full py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm">قبول الرحلة</button></div>').join(""));
@@ -1457,8 +1620,105 @@ const HY_BUILD="20261128-1";
         return '<div class="anim-card transition duration-200 hover:shadow-lg hover:-translate-y-0.5 border border-slate-200 rounded-xl p-4 space-y-2" style="animation-delay:' + Math.min(i * 70, 420) + 'ms">' +
           '<div class="flex justify-between items-center"><span class="font-extrabold tabular-nums">' + esc(s.id) + '</span>' + statusBadge(s.status) + '</div>' +
           '<div class="text-sm font-semibold text-slate-700">' + routeText(s) + '</div>' + pickupBadge(s) + mapsLink(s) + progressTimeline(s) +
-          '<div class="text-xs text-slate-500">' + esc(s.item_desc) + '</div>' + '<div class="gps-status hidden text-xs font-bold rounded-lg px-3 py-2"></div>' + tripButtons(s) + step + '</div>';
+          '<div class="text-xs text-slate-500">' + esc(s.item_desc) + '</div>' + orderDetailsBlock(s) + '<div class="gps-status hidden text-xs font-bold rounded-lg px-3 py-2"></div>' + tripButtons(s) + step + '</div>';
       }).join(""));
+    }
+
+    /* ---------- إدارة المتاجر ---------- */
+    let admStoreSel = null;
+    async function reloadCatalog() {
+      const [so, ct, it, of] = await Promise.all([
+        sb.from("nayzak_stores").select("*").eq("active", true),
+        sb.from("nayzak_store_categories").select("*").order("sort", { ascending: true }),
+        sb.from("nayzak_store_items").select("*").eq("active", true),
+        sb.from("nayzak_offers").select("*").eq("active", true)
+      ]);
+      if (!so.error) data.stores = so.data || [];
+      if (!ct.error) data.storeCats = ct.data || [];
+      if (!it.error) data.storeItems = it.data || [];
+      if (!of.error) data.offers = of.data || [];
+      renderCatalog(); renderAdminStores();
+    }
+    async function admAddStore(ev) {
+      ev.preventDefault(); const f = ev.target;
+      const row = { name: f.name.value.trim(), kind: f.kind.value, area: f.area.value, address: f.address.value.trim() || null,
+        lat: parseFloat(f.lat.value) || null, lng: parseFloat(f.lng.value) || null };
+      const { error } = await sb.from("nayzak_stores").insert(row);
+      if (error) return toast(errMsg(error));
+      f.reset(); toast("اتضاف المحل"); await reloadCatalog();
+      return false;
+    }
+    async function admAddCategory(ev, storeId) {
+      ev.preventDefault(); const f = ev.target;
+      const { error } = await sb.from("nayzak_store_categories").insert({ store_id: storeId, name: f.cname.value.trim(), sort: parseInt(f.csort.value, 10) || 0 });
+      if (error) return toast(errMsg(error));
+      f.reset(); toast("اتضاف القسم"); await reloadCatalog();
+      return false;
+    }
+    async function admAddItem(ev, catId) {
+      ev.preventDefault(); const f = ev.target;
+      const pv = f.iprice.value.trim();
+      const { error } = await sb.from("nayzak_store_items").insert({ category_id: catId, name: f.iname.value.trim(), price: pv === "" ? null : parseInt(pv, 10) });
+      if (error) return toast(errMsg(error));
+      f.reset(); toast("اتضاف الصنف"); await reloadCatalog();
+      return false;
+    }
+    async function admAddOffer(ev, storeId) {
+      ev.preventDefault(); const f = ev.target;
+      const row = { store_id: storeId, title: f.otitle.value.trim(),
+        starts_at: f.ostart.value ? new Date(f.ostart.value).toISOString() : null,
+        ends_at: f.oend.value ? new Date(f.oend.value + "T23:59:59").toISOString() : null };
+      const { error } = await sb.from("nayzak_offers").insert(row);
+      if (error) return toast(errMsg(error));
+      f.reset(); toast("اتضاف العرض"); await reloadCatalog();
+      return false;
+    }
+    async function admToggle(table, id, field, val) {
+      const patch = {}; patch[field] = val;
+      const { error } = await sb.from(table).update(patch).eq("id", id);
+      if (error) return toast(errMsg(error));
+      await reloadCatalog();
+    }
+    function renderAdminStores() {
+      const sel = document.getElementById("adm-store-sel");
+      if (!sel || !me || me.role !== "admin") return;
+      const stores = data.stores || [];
+      document.getElementById("stores-count").textContent = stores.length + " محل";
+      if (!admStoreSel || !stores.find(s => s.id === admStoreSel)) admStoreSel = stores.length ? stores[0].id : null;
+      sel.innerHTML = stores.map(s => '<option value="' + esc(s.id) + '"' + (s.id === admStoreSel ? " selected" : "") + '>' + esc(s.name) + ' (' + esc({new_damietta:"جديدة",old_damietta:"قديمة",ras_el_bar:"راس البر"}[s.area] || s.area) + ')</option>').join("");
+      const st = stores.find(s => s.id === admStoreSel);
+      const panel = document.getElementById("adm-store-panel");
+      if (!st) { panel.innerHTML = '<p class="text-xs text-slate-400">لا توجد محلات. ضيف أول محل من الفورم فوق.</p>'; return; }
+      const cats = (data.storeCats || []).filter(c => c.store_id === st.id);
+      const offs = (data.offers || []).filter(o => o.store_id === st.id);
+      panel.innerHTML =
+        cats.map(c => {
+          const items = (data.storeItems || []).filter(i => i.category_id === c.id);
+          return '<div class="border border-slate-200 rounded-xl p-3 space-y-2">' +
+            '<div class="flex items-center justify-between"><b class="text-sm">' + esc(c.name) + '</b>' +
+            '<button onclick="admToggle(\'nayzak_store_categories\',\'' + esc(c.id) + '\',\'active\',false)" class="text-xs text-red-500 font-bold">حذف القسم</button></div>' +
+            items.map(i => '<div class="flex items-center justify-between gap-2 text-xs">' +
+              '<span>' + esc(i.name) + ' — ' + (i.price != null ? fmt(i.price) + ' ج.م' : "بدون سعر") + '</span>' +
+              '<span class="flex items-center gap-2">' +
+              '<label class="flex items-center gap-1"><input type="checkbox" ' + (i.verified ? "checked " : "") + 'onchange="admToggle(\'nayzak_store_items\',\'' + esc(i.id) + '\',\'verified\',this.checked)" />سعر مؤكد</label>' +
+              '<button onclick="admToggle(\'nayzak_store_items\',\'' + esc(i.id) + '\',\'active\',false)" class="text-red-500 font-bold">حذف</button></span></div>').join("") +
+            '<form class="flex gap-2" onsubmit="return admAddItem(event,\'' + esc(c.id) + '\')">' +
+            '<input name="iname" required placeholder="صنف جديد" class="flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+            '<input name="iprice" dir="ltr" placeholder="السعر" class="w-20 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+            '<button class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+</button></form></div>';
+        }).join("") +
+        '<form class="flex gap-2" onsubmit="return admAddCategory(event,\'' + esc(st.id) + '\')">' +
+          '<input name="cname" required placeholder="قسم جديد (مثال: ساندوتشات)" class="flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+          '<input name="csort" dir="ltr" placeholder="ترتيب" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+          '<button class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">إضافة قسم</button></form>' +
+        '<div class="border-t border-slate-100 pt-3 space-y-2"><b class="text-sm">العروض</b>' +
+          offs.map(o => '<div class="flex items-center justify-between text-xs"><span>🏷️ ' + esc(o.title) + (o.starts_at ? " · من " + esc(o.starts_at.slice(0,10)) : "") + (o.ends_at ? " حتى " + esc(o.ends_at.slice(0,10)) : "") + '</span>' +
+            '<button onclick="admToggle(\'nayzak_offers\',\'' + esc(o.id) + '\',\'active\',false)" class="text-red-500 font-bold">إيقاف</button></div>').join("") +
+          '<form class="grid grid-cols-1 sm:grid-cols-4 gap-2" onsubmit="return admAddOffer(event,\'' + esc(st.id) + '\')">' +
+            '<input name="otitle" required placeholder="نص العرض (مثال: خصم 20% على الوجبات)" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+            '<input name="ostart" type="date" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+            '<input name="oend" type="date" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+            '<button class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-bold">إضافة عرض</button></form></div>';
     }
 
     function renderAdmin() {
@@ -1524,7 +1784,7 @@ const HY_BUILD="20261128-1";
 
     function renderAll() {
       if (!me) return;
-      renderShipperList(); renderDriver(); renderAdmin(); hydrateGoodsImgs();
+      renderShipperList(); renderDriver(); renderAdmin(); renderCatalog(); renderAdminStores(); hydrateGoodsImgs();
       syncGps(); updateGpsUI(); autoOpenChats();
     }
 
@@ -1535,7 +1795,10 @@ const HY_BUILD="20261128-1";
         row("رقم الطلب", esc(s.id)) + row("من", esc(originName(s))) +
         row("إلى", esc(destName(s))) + row("المسافة", esc(s.distance) + " كم") + row("حجم الطرد", esc(truckLabel(s))) +
         row("الطرد", esc(s.item_desc)) + row("الطيار", esc(driverLabel(s.rider_id))) +
-        row("على الخريطة", mapLinks(s).replace("mt-1","")) + row("طريقة الدفع", s.payment === "cash" ? "كاش" : "دفع إلكتروني") + row("القيمة", fmt(s.price) + " ج.م") + row("الحالة", (STATUS_MAP[s.status] || {}).label || "");
+        (s.order_text ? row("الأوردر", esc(s.order_text)) : "") +
+        (s.items && s.items.length ? row("الأصناف", s.items.map(x => esc(String(x.qty)) + " × " + esc(x.name)).join("، ")) : "") +
+        ((s.items_total || 0) > 0 ? row("إجمالي الأصناف", fmt(s.items_total) + " ج.م") : "") +
+        row("على الخريطة", mapLinks(s).replace("mt-1","")) + row("طريقة الدفع", s.payment === "cash" ? "كاش" : "دفع إلكتروني") + row("رسوم التوصيل", fmt(s.price) + " ج.م") + ((s.items_total || 0) > 0 ? row("الإجمالي", fmt(s.price + s.items_total) + " ج.م") : "") + row("الحالة", (STATUS_MAP[s.status] || {}).label || "");
       document.getElementById("waybill-modal").classList.remove("hidden");
     }
     function closeWaybill() { document.getElementById("waybill-modal").classList.add("hidden"); }
@@ -1910,6 +2173,7 @@ const HY_BUILD="20261128-1";
         document.getElementById("calc-dist").innerText = "—";
         document.getElementById("calc-time").innerText = "—";
         document.getElementById("calc-price").innerText = "—";
+        syncTotals(null);
         if (map) {
           [originMarker, destMarker, routeLine].forEach(l => l && map.removeLayer(l));
           originMarker = destMarker = routeLine = null;
@@ -1927,6 +2191,7 @@ const HY_BUILD="20261128-1";
       document.getElementById("calc-dist").innerText = dist + " كم";
       document.getElementById("calc-time").innerText = Math.floor(mins/60) + " س " + (mins%60) + " د";
       document.getElementById("calc-price").innerText = price.toLocaleString("en-US");
+      syncTotals(price);
       const priceWrap = document.getElementById("calc-price").parentElement;
       if (priceWrap) { priceWrap.classList.remove("price-flash"); void priceWrap.offsetWidth; priceWrap.classList.add("price-flash"); }
 
