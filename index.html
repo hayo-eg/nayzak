@@ -2160,7 +2160,9 @@ const HY_BUILD="20261128-1";
     async function supEscalate(reason, note) {
       const s = supActiveOrder();
       const summary = supOrderLine(s) + (note ? " الملاحظة: " + note.slice(0, 200) : "");
-      const ins = await sb.from("nayzak_support_tickets").insert({ user_id: me.id, order_id: s ? s.id : null, reason: reason, summary: summary }).catch(e => ({ error: e }));
+      let ins;
+      try { ins = await sb.from("nayzak_support_tickets").insert({ user_id: me.id, order_id: s ? s.id : null, reason: reason, summary: summary }); }
+      catch (e) { supAddMsg("حصل خطأ وإحنا بنبلّغ الإدارة. جرّب تاني.", "bot"); return; }
       if (ins.error) { supAddMsg("حصل خطأ وإحنا بنبلّغ الإدارة. جرّب تاني.", "bot"); return; }
       supAddMsg("بلّغت الإدارة بكل التفاصيل" + (s ? " (أوردر " + s.id + ")" : "") + ". هيتابعوا معاك من هنا. متقلقش، مشيتك مسجلة.", "bot");
     }
@@ -2204,14 +2206,14 @@ const HY_BUILD="20261128-1";
           supAddMsg("الطيار " + (r && r.name ? r.name : "") + " متعيّن على أوردرك " + s.id + ". جرّب تبعتله رسالة من شات الأوردر جوه التطبيق. لو مردش، بلّغ الإدارة وهيتحركوا فوراً.", "bot", supEscalateBtn("الطيار مش بيرد"));
           return;
         }
+        if (/بلغ|ابلغ|ابعت للاداره|كلم الاداره|شكوى/.test(n)) { done(); const note0 = window._supAwaitNote; window._supAwaitNote = null; await supEscalate(note0 || "شكوى عامة", note0 ? userText : null); return; }
+        if (window._supAwaitNote) { done(); const note = window._supAwaitNote; window._supAwaitNote = null; await supEscalate(note, userText); return; }
         if (/غلط|مكسور|مش هو|ناقص|اتكسر|بايق|بارد|مش صح|تالف/.test(n)) {
           done();
           supAddMsg("متأسفين جداً لو الأوردر وصل غلط أو فيه حاجة مكسورة. اكتبلي بسرعة إيه اللي حصل بالظبط (أو ابعت 'بلّغ' على طول) وهرفع الشكوى للإدارة بتفاصيل الأوردر." + (s ? "" : " مفيش أوردر حديث عندك، بس برضه قولّي."), "bot");
           window._supAwaitNote = "أوردر وصل غلط أو مكسور";
           return;
         }
-        if (/بلغ|ابلغ|ابعت للاداره|كلم الاداره|شكوى/.test(n)) { done(); await supEscalate(window._supAwaitNote || "شكوى عامة", window._supAwaitNote ? userText : null); window._supAwaitNote = null; return; }
-        if (window._supAwaitNote) { done(); await supEscalate(window._supAwaitNote, userText); window._supAwaitNote = null; return; }
         if (/ازيك|اهلا|هاي|مرحب|سلام|صباح|مساء/.test(n)) { done(); supAddMsg("أهلاً بيك في نيزك! أقدر أساعدك في أوردر متأخر، طيار مش بيرد، أو أوردر وصل غلط. إيه مشكلتك؟", "bot"); return; }
         const llm = await supAskLLM(userText);
         done();
