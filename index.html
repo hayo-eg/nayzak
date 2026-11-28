@@ -882,7 +882,7 @@ const HY_BUILD="20261128-1";
     <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3">
       <p id="cam-title" class="font-extrabold text-center"></p>
       <p id="cam-tip" class="text-xs text-slate-500 text-center font-bold"></p>
-      <video id="cam-video" autoplay playsinline muted class="w-full rounded-xl bg-slate-900 aspect-[3/4] object-cover" style="transform:scaleX(-1)"></video>
+      <video id="cam-video" autoplay playsinline muted class="w-full rounded-xl object-cover" style="transform:scaleX(-1);background:#0f172a;aspect-ratio:3/4"></video>
       <p id="cam-err" class="hidden text-xs text-red-600 font-bold text-center"></p>
       <div class="flex gap-2">
         <button id="cam-shot" type="button" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm disabled:opacity-60">التقط الصورة</button>
@@ -2083,6 +2083,7 @@ const HY_BUILD="20261128-1";
         cv.getContext("2d").drawImage(img, 0, 0);
         const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.9));
         fvAccept(camStep, blob, URL.createObjectURL(blob));
+        camErr("");
         closeFaceCam();
       } catch (e) { camErr("حصل خطأ أثناء الفحص. جرّب تاني."); }
     }
