@@ -912,7 +912,7 @@ const HY_BUILD="20261128-1";
     const CONFIGURED = !/PASTE_YOUR/.test(SUPABASE_URL + SUPABASE_ANON_KEY);
     const sb = (CONFIGURED && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const PHONE_DOMAIN = "phone.nayzak.app";
-    const COMMISSION = 0.12;
+    const COMMISSION = 0.10;
     const ROLE_LABEL = { admin: "مدير النظام", customer: "عميل", shop: "محل / مطعم", rider: "طيار" };
     let currentRole = "shipper", me = null, mapReady = false, pollTimer = null;
     let data = { shipments: [], profiles: [], kycs: [], secrets: {} };
