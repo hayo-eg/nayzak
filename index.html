@@ -1818,7 +1818,7 @@ const HY_BUILD="20261128-1";
       try { const r = await sb.from("nayzak_ads").select("*").order("sort", { ascending: true }); if (!r.error) data.ads = r.data || []; } catch (e) {}
       renderCatalog(); if (typeof renderAdminAds === "function") renderAdminAds();
     }
-    function adSeenOnce(a) { if (adSeen[a.id]) return; adSeen[a.id] = 1; try { sb.rpc("nayzak_ad_event", { p_id: a.id, p_kind: "view" }); } catch (e) {} }
+    function adSeenOnce(a) { if (adSeen[a.id]) return; adSeen[a.id] = 1; try { sb.rpc("nayzak_ad_event", { p_id: a.id, p_kind: "view" }).then(() => {}, () => {}); } catch (e) {} }
     function adImg(a, cls) { const u = safeUrl(a.image_url); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy" class="' + cls + '" />' : ""; }
     function renderHomeAds() {
       const el = document.getElementById("home-ads"); if (!el) return;
@@ -1836,7 +1836,7 @@ const HY_BUILD="20261128-1";
     }
     function adClick(id) {
       const a = (data.ads || []).find(x => x.id === id); if (!a) return;
-      try { sb.rpc("nayzak_ad_event", { p_id: id, p_kind: "click" }); } catch (e) {}
+      try { sb.rpc("nayzak_ad_event", { p_id: id, p_kind: "click" }).then(() => {}, () => {}); } catch (e) {}
       const st = a.store_id && (data.stores || []).find(s => s.id === a.store_id);
       if (st) { catState.area = st.area; catState.kind = st.kind; openStore(st.id); const c = document.getElementById("cat-stores"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       const u = safeUrl(a.link_url); if (u) window.open(u, "_blank", "noopener");
