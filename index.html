@@ -916,7 +916,7 @@ const HY_BUILD="20261128-1";
     const ROLE_LABEL = { admin: "مدير النظام", customer: "عميل", shop: "محل / مطعم", rider: "طيار" };
     let currentRole = "shipper", me = null, mapReady = false, pollTimer = null;
     let data = { shipments: [], profiles: [], kycs: [], secrets: {} };
-    let driverOnline = true;
+    let driverOnline = false;
 
     const fmt = n => Number(n || 0).toLocaleString("en-US");
     function esc(v) {
@@ -1032,7 +1032,7 @@ const HY_BUILD="20261128-1";
     function driverLabel(id) {
       if (!id) return "لم يُعيَّن بعد";
       const p = profileOf(id), k = kycOf(id);
-      return p ? p.name + (k ? " (" + k.plate + ")" : "") : "طيار";
+      return p ? p.name : "طيار";
     }
     function driverApproved() { if (!me) return false; const k = kycOf(me.id); return me.role === "admin" || !!(k && k.status === "approved"); }
 
