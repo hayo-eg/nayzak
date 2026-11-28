@@ -557,7 +557,7 @@ const HY_BUILD="20261128-1";
           <div class="wz-step" id="wz3">
           <div class="wz-title"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><rect x='2' y='6' width='20' height='13' rx='2'/><path d='M2 10h20M6 15h4'/></svg> الدفع</div>
           <div class="space-y-2">
-            <button type="button" id="pay-cash" class="wz-pay" onclick="setPay('cash')"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><rect x='2' y='7' width='20' height='11' rx='2'/><circle cx='12' cy='12.5' r='2.5'/></svg><div><b>كاش للطيار</b><span class="d">تدفع للطيار نقداً، وتحوّل عمولة المنصة (<span class="cm-pct">10</span>%) أونلاين، وطلبك يظهر للطيارين بعد تأكيدها.</span></div></button>
+            <button type="button" id="pay-cash" class="wz-pay" onclick="setPay('cash')"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><rect x='2' y='7' width='20' height='11' rx='2'/><circle cx='12' cy='12.5' r='2.5'/></svg><div><b>كاش للطيار</b><span class="d">تدفع للطيار نقداً عند الاستلام. عمولة نيزك <span class="cm-pct">10</span> ج.م بس من كل توصيلة، بيتحملها الطيار مش انت.</span></div></button>
             <button type="button" id="pay-online" class="wz-pay on" onclick="setPay('online')"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><rect x='2' y='5' width='20' height='14' rx='2'/><path d='M2 10h20'/></svg><div><b>دفع إلكتروني</b><span class="d">يتفق عليه مع المنصة</span></div></button>
             <select id="paymentMethod" class="hidden w-full border border-slate-300 rounded-xl p-2.5 text-xs bg-slate-50 font-semibold">
                 <option value="wallet">انستاباي / فودافون كاش</option>
@@ -636,9 +636,15 @@ const HY_BUILD="20261128-1";
         </div>
       </div>
 
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <h3 class="font-extrabold text-slate-800 mb-1">عمولة نيزك</h3>
+        <p class="text-xs text-slate-500 mb-3">من كل توصيلة بتحتفظ برسوم التوصيل كلها ما عدا 10 ج.م بس عمولة نيزك. حوّل المستحق عليك من هنا بعد ما تقبض من العميل.</p>
+        <div id="driver-commission" class="space-y-3"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5">
-          <h3 class="font-extrabold text-slate-800 mb-4">طلبات نقل متاحة بالقرب منك</h3>
+          <h3 class="font-extrabold text-slate-800 mb-4">أوردرات متاحة في نطاقك</h3>
           <div id="driver-available-list" class="space-y-3"></div>
         </div>
 
@@ -665,7 +671,7 @@ const HY_BUILD="20261128-1";
           <p id="kpi-gmv" class="text-2xl font-extrabold text-emerald-600 tabular-nums mt-1">0 ج.م</p>
         </div>
         <div class="anim-card bg-white p-4 rounded-2xl border border-slate-200" style="animation-delay:210ms">
-          <p class="text-xs text-slate-500 font-bold">صافي عمولة المنصة (12%)</p>
+          <p class="text-xs text-slate-500 font-bold">صافي عمولة نيزك (10 ج.م ثابتة لكل توصيلة)</p>
           <p id="kpi-rev" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0 ج.م</p>
         </div>
       </div>
@@ -677,7 +683,7 @@ const HY_BUILD="20261128-1";
       <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3" id="admin-settings">
         <h3 class="font-extrabold">إعدادات الدفع الكاش</h3>
         <form class="grid grid-cols-1 sm:grid-cols-3 gap-2" onsubmit="return saveSettings(event)">
-          <label class="text-xs font-bold">نسبة عمولة المنصة (%)<input id="st-pct" type="number" min="0" max="50" step="1" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
+          <label class="text-xs font-bold">عمولة نيزك الثابتة (ج.م لكل توصيلة)<input id="st-pct" type="number" min="0" max="100" step="1" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
           <label class="text-xs font-bold">رقم إنستا باي<input id="st-insta" dir="ltr" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
           <label class="text-xs font-bold">رقم فودافون كاش<input id="st-voda" dir="ltr" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></label>
           <button class="sm:col-span-3 py-2 rounded-xl bg-slate-900 text-white font-bold text-sm">حفظ الإعدادات</button>
@@ -768,9 +774,9 @@ const HY_BUILD="20261128-1";
       <div class="flex items-center gap-2"><button type="button" class="hy-toggle" onclick="hyToggleTheme()" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" class="hy-dark-only"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg viewBox="0 0 24 24" class="hy-light-only"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="hy-btn bg-orange-500" style="padding:.55rem 1.2rem" onclick="hyShowLogin('login')">دخول</button></div>
     </div>
     <section class="hy-wrap hy-hero">
-      <p class="hy-eyebrow">منصة طيارين الدليفري عند الطلب</p>
-      <h1 class="mt-3">طيار دليفري لطلبك،<br><span class="hy-grad-text">في دقائق</span></h1>
-      <p class="hy-sub mx-auto">نيزك بيوصّل طلبك من أي مكان لأي مكان. اطلب طيار، اعرف السعر فورًا، تابع الرحلة على الخريطة، واستلم برمز تسليم آمن.</p>
+      <p class="hy-eyebrow">دليفري المحلات عند الطلب</p>
+      <h1 class="mt-3">اطلب من أي محل،<br><span class="hy-grad-text">ووصّل لبابك</span></h1>
+      <p class="hy-sub mx-auto">نيزك بيجيب لك أوردرك من المطاعم والسوبر ماركت، أو اكتب اللي انت عايزه وهو يشتريه لك. السعر قدامك قبل ما تأكد، وتابع الطيار لحد باب البيت.</p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
         <button class="hy-btn bg-orange-500" onclick="hyShowLogin('register')">ابدأ الآن</button>
         <button class="hy-btn ghost" onclick="hyShowLogin('login')">لدي حساب، دخول</button>
@@ -778,10 +784,10 @@ const HY_BUILD="20261128-1";
     </section>
     <div class="hy-wrap" style="padding-top:0">
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1.1 1.6 2.5 1.6 2.5-.5 2.5-1.5"/></svg></div><h3 class="font-extrabold mt-3">سعر فوري</h3><p class="text-sm mt-1" style="color:var(--text-muted)">اختار نقطتي الاستلام والتسليم وحجم الطرد وشوف السعر قبل ما تطلب.</p></div>
-        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3 class="font-extrabold mt-3">تتبّع الرحلة</h3><p class="text-sm mt-1" style="color:var(--text-muted)">تعرف حالة طلبك من لحظة قبول الطيار لحد التسليم.</p></div>
+        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1.1 1.6 2.5 1.6 2.5-.5 2.5-1.5"/></svg></div><h3 class="font-extrabold mt-3">اطلب من المحلات</h3><p class="text-sm mt-1" style="color:var(--text-muted)">اختار المطعم أو السوبر ماركت والأصناف من المنيو، أو اكتب أوردرك بنفسك لو مش لاقي اللي عايزه.</p></div>
+        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3 class="font-extrabold mt-3">الطيار بيشتري ويوصل</h3><p class="text-sm mt-1" style="color:var(--text-muted)">الطيار بيجيب الأوردر من المحل ويوصله لك، وانت شايف حالته خطوة بخطوة.</p></div>
         <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3 class="font-extrabold mt-3">تسليم برمز OTP</h3><p class="text-sm mt-1" style="color:var(--text-muted)">الطلب ما يتسلّم إلا بالرمز اللي معاك، فتتأكد إنه وصل للشخص الصح.</p></div>
-        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><h3 class="font-extrabold mt-3">عمولة واضحة</h3><p class="text-sm mt-1" style="color:var(--text-muted)">تدفع كاش للطيار، وتحوّل عمولة المنصة البسيطة أونلاين بكل سهولة.</p></div>
+        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><h3 class="font-extrabold mt-3">تدفع كاش عند الباب</h3><p class="text-sm mt-1" style="color:var(--text-muted)">سعر الأصناف ورسوم التوصيل واضحين قبل التأكيد، وبتدفع للطيار لما يوصلك.</p></div>
       </div>
     </div>
     <div class="hy-wrap" style="padding-top:0">
@@ -794,21 +800,21 @@ const HY_BUILD="20261128-1";
         </div>
         <div id="hy-steps-shipper" class="grid sm:grid-cols-2 gap-4 mt-6">
           <div class="flex gap-3"><span class="hy-num">1</span><div><h3 class="font-extrabold">أنشئ حساب</h3><p class="hy-sub" style="margin-top:.2rem">برقم الجوال وكلمة مرور، من غير انتظار.</p></div></div>
-          <div class="flex gap-3"><span class="hy-num">2</span><div><h3 class="font-extrabold">اطلب الطيار</h3><p class="hy-sub" style="margin-top:.2rem">حدد من فين لفين وحجم الطرد، وشوف السعر.</p></div></div>
-          <div class="flex gap-3"><span class="hy-num">3</span><div><h3 class="font-extrabold">طيار معتمد يقبل</h3><p class="hy-sub" style="margin-top:.2rem">طيار معتمد يقبل الطلب، وتتابع حالته أول بأول.</p></div></div>
-          <div class="flex gap-3"><span class="hy-num">4</span><div><h3 class="font-extrabold">استلم وقيّم</h3><p class="hy-sub" style="margin-top:.2rem">اعطِ الطيار رمز التسليم عند الوصول وقيّم الرحلة.</p></div></div>
+          <div class="flex gap-3"><span class="hy-num">2</span><div><h3 class="font-extrabold">اطلب الطيار</h3><p class="hy-sub" style="margin-top:.2rem">اختار المحل والأصناف، أو اكتب أوردرك بنفسك، وشوف السعر.</p></div></div>
+          <div class="flex gap-3"><span class="hy-num">3</span><div><h3 class="font-extrabold">طيار معتمد يقبل</h3><p class="hy-sub" style="margin-top:.2rem">الطيار بيشتري الأوردر من المحل ويوصل، وتتابع حالته أول بأول.</p></div></div>
+          <div class="flex gap-3"><span class="hy-num">4</span><div><h3 class="font-extrabold">استلم وقيّم</h3><p class="hy-sub" style="margin-top:.2rem">ادّي الطيار رمز التسليم، ادفع كاش، وقيّم الأوردر.</p></div></div>
         </div>
         <div id="hy-steps-driver" class="grid sm:grid-cols-2 gap-4 mt-6 hidden">
-          <div class="flex gap-3"><span class="hy-num">1</span><div><h3 class="font-extrabold">سجّل كطيار</h3><p class="hy-sub" style="margin-top:.2rem">ارفع بطاقتك وصورتك وصورة الموتوسيكل ورقم اللوحة.</p></div></div>
+          <div class="flex gap-3"><span class="hy-num">1</span><div><h3 class="font-extrabold">سجّل كطيار</h3><p class="hy-sub" style="margin-top:.2rem">ارفع بطاقتك وصورتك والرقم القومي، والتسجيل من غير رسوم.</p></div></div>
           <div class="flex gap-3"><span class="hy-num">2</span><div><h3 class="font-extrabold">اعتماد الإدارة</h3><p class="hy-sub" style="margin-top:.2rem">نراجع وثائقك ونفعّل حسابك عشان العملاء يثقوا فيك.</p></div></div>
-          <div class="flex gap-3"><span class="hy-num">3</span><div><h3 class="font-extrabold">اقبل الرحلات</h3><p class="hy-sub" style="margin-top:.2rem">شوف الطلبات المتاحة واقبل اللي يناسبك.</p></div></div>
-          <div class="flex gap-3"><span class="hy-num">4</span><div><h3 class="font-extrabold">سلّم واكسب</h3><p class="hy-sub" style="margin-top:.2rem">سلّم بالرمز، وتتسجل رحلتك وأرباحك وتقييمك.</p></div></div>
+          <div class="flex gap-3"><span class="hy-num">3</span><div><h3 class="font-extrabold">افتح الاستقبال</h3><p class="hy-sub" style="margin-top:.2rem">شغّل الـ GPS واختار نطاق الشغل اللي يناسبك من 2 لـ 10 كم.</p></div></div>
+          <div class="flex gap-3"><span class="hy-num">4</span><div><h3 class="font-extrabold">وصّل واكسب</h3><p class="hy-sub" style="margin-top:.2rem">كل أوردر في نطاقك بيوصلك، وبتقبض كاش على طول، وأرباحك متسجلة.</p></div></div>
         </div>
       </div>
     </div>
     <div class="hy-wrap text-center" style="padding-top:0">
       <button class="hy-btn bg-orange-500" onclick="hyShowLogin('register')">ابدأ الآن</button>
-      <p class="hy-sub mx-auto mt-6 text-sm">نيزك منصة وسيطة بين العميل والطيار، وحسابات الطيارين بتتراجع وثائقها قبل التفعيل. <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></p>
+      <p class="hy-sub mx-auto mt-6 text-sm">نيزك بيوصّل أوردرات المحلات للعملاء، وحسابات الطيارين بتتراجع وثائقها قبل التفعيل. <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></p>
     </div>
    </div>
    <!-- 2) الدخول / التسجيل -->
@@ -952,7 +958,6 @@ const HY_BUILD="20261128-1";
     const CONFIGURED = !/PASTE_YOUR/.test(SUPABASE_URL + SUPABASE_ANON_KEY);
     const sb = (CONFIGURED && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const PHONE_DOMAIN = "phone.nayzak.app";
-    const COMMISSION = 0.10;
     const ROLE_LABEL = { admin: "مدير النظام", customer: "عميل", shop: "محل / مطعم", rider: "طيار" };
     let currentRole = "shipper", me = null, mapReady = false, pollTimer = null;
     let data = { shipments: [], profiles: [], kycs: [], secrets: {} };
@@ -1120,7 +1125,7 @@ const HY_BUILD="20261128-1";
       if (error) return toast(errMsg(error));
       goStep(1);
       await refreshAndRender(false);
-      toast(s.status === "pending_payment" ? "تم إنشاء الطلب " + s.id + ". حوّل عمولة المنصة (" + fmt(s.commission_amount) + " ج.م) وارفع صورة التحويل ليظهر طلبك للطيارين." : "تم إنشاء الطلب " + s.id + " بسعر " + fmt(s.price) + " ج.م.");
+      toast("تم إنشاء الطلب " + s.id + " بسعر " + fmt(s.price) + " ج.م. طلبك ظاهر للطيارين دلوقتي.");
       } finally { if (cbtn) { cbtn.disabled = false; cbtn.classList.remove("is-loading"); } }
     }
     const acceptShipment = async id => {
@@ -1214,7 +1219,7 @@ const HY_BUILD="20261128-1";
       w.value = Math.min(30, Math.max(0.5, (parseFloat(w.value) || 1) + d));
       updateMapAndPrice();
     }
-    const cmPct = () => { const v = parseInt((data.settings || {}).commission_pct, 10); return isNaN(v) ? 10 : v; };
+    const cmFlat = () => { const v = parseInt((data.settings || {}).commission_flat, 10); return isNaN(v) ? 10 : v; };
     function setPay(m) {
       payMode = m;
       document.getElementById("pay-cash").classList.toggle("on", m === "cash");
@@ -1223,26 +1228,27 @@ const HY_BUILD="20261128-1";
       updateCashNote();
     }
     function updateCashNote() {
-      document.querySelectorAll(".cm-pct").forEach(e => e.textContent = cmPct());
+      document.querySelectorAll(".cm-pct").forEach(e => e.textContent = cmFlat());
       const n = document.getElementById("cash-note"); if (!n) return;
       if (payMode !== "cash") { n.classList.add("hidden"); return; }
       const price = parseInt((document.getElementById("calc-price").textContent || "").replace(/[^0-9]/g, ""), 10) || 0;
       n.classList.remove("hidden");
-      n.textContent = price ? "عمولة المنصة: " + fmt(Math.round(price * cmPct() / 100)) + " ج.م (" + cmPct() + "% من " + fmt(price) + "). تحوّلها بعد تأكيد الطلب." : "عمولة المنصة: " + cmPct() + "% من قيمة الرحلة.";
+      n.textContent = price ? "رسوم التوصيل " + fmt(price) + " ج.م تدفعها كاش للطيار. نيزك بياخد " + fmt(Math.min(cmFlat(), price)) + " ج.م بس من الطيار، مش منك." : "نيزك بياخد " + cmFlat() + " ج.م ثابتة من الطيار عن كل توصيلة.";
     }
     const _ump = updateMapAndPrice;
     updateMapAndPrice = function () { const r = _ump.apply(this, arguments); try { updateCashNote(); } catch (e) {} return r; };
 
-    function commissionBlockShipper(s) {
+    function commissionBlockShipper(s) { return ""; }
+    function commissionBlockRider(s) {
+      if (s.status !== "delivered" || s.payment !== "cash" || !(s.commission_amount > 0)) return "";
       const id = esc(s.id), amt = fmt(s.commission_amount) + " ج.م";
-      if (s.commission_status === "confirmed") return '<div class="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2">تم تأكيد عمولة المنصة (' + amt + ')</div>';
-      if (s.status !== "pending_payment") return "";
-      if (s.commission_status === "proof_sent") return '<div class="text-xs font-bold text-amber-700 bg-amber-50 rounded-lg px-3 py-2">وصلنا إثبات التحويل. بانتظار تأكيد الإدارة، وبعدها يظهر طلبك للطيارين.</div>';
+      if (s.commission_status === "confirmed") return '<div class="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2">تم تأكيد عمولة نيزك (' + amt + '). شكراً!</div>';
+      if (s.commission_status === "proof_sent") return '<div class="text-xs font-bold text-amber-700 bg-amber-50 rounded-lg px-3 py-2">وصلنا إثبات تحويل العمولة (' + amt + '). بانتظار تأكيد الإدارة.</div>';
       const st = data.settings || {}, ins = st.instapay_number, vod = st.vodafone_cash_number;
       const num = (lbl, v) => '<div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold">' + lbl + '</span><span dir="ltr" class="font-extrabold tabular-nums">' + (v ? esc(v) : "قريباً") + '</span></div>';
       return '<div class="cm-box">' +
         (s.commission_status === "rejected" ? '<p class="text-xs font-bold text-red-700 bg-red-50 rounded-lg px-3 py-2">الإدارة لم تقبل الإثبات السابق. ارفع صورة التحويل الصحيحة.</p>' : '') +
-        '<p class="text-xs font-extrabold">ادفع عمولة المنصة ' + amt + ' (' + esc(s.commission_pct) + '%) ليظهر طلبك للطيارين</p>' +
+        '<p class="text-xs font-extrabold">حوّل عمولة نيزك ' + amt + ' عن التوصيلة دي</p>' +
         num("إنستا باي", ins) + num("فودافون كاش", vod) +
         '<div class="grid grid-cols-2 gap-2 text-xs font-bold"><label class="wz-opt" style="flex-direction:row;justify-content:center"><input type="radio" name="cmch-' + id + '" value="instapay" checked /> إنستا باي</label><label class="wz-opt" style="flex-direction:row;justify-content:center"><input type="radio" name="cmch-' + id + '" value="vodafone" /> فودافون كاش</label></div>' +
         '<input id="cmf-' + id + '" type="file" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-1.5" />' +
@@ -1281,22 +1287,22 @@ const HY_BUILD="20261128-1";
     }
     function renderCommissionAdmin() {
       const el = document.getElementById("admin-commission"); if (!el) return;
-      const list = data.shipments.filter(s => s.status === "pending_payment");
+      const list = data.shipments.filter(s => s.status === "delivered" && (s.commission_status === "awaiting_proof" || s.commission_status === "proof_sent" || s.commission_status === "rejected"));
       document.getElementById("cm-count").textContent = list.length ? list.length + " طلب" : "";
       setHTML(el, list.length ? list.map(s => {
         const id = esc(s.id), sent = s.commission_status === "proof_sent";
-        return '<div class="border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold tabular-nums">' + id + '</span><span class="text-xs font-bold">عمولة ' + fmt(s.commission_amount) + ' ج.م (' + esc(s.commission_pct) + '% من ' + fmt(s.price) + ')</span></div>' +
+        return '<div class="border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold tabular-nums">' + id + '</span><span class="text-xs font-bold">عمولة ' + fmt(s.commission_amount) + ' ج.م ثابتة (رسوم التوصيل ' + fmt(s.price) + ')</span></div>' +
           '<div class="text-xs text-slate-500">' + routeText(s) + '</div>' +
           (sent ? '<div class="text-xs">' + (s.commission_channel === "vodafone" ? "فودافون كاش" : "إنستا باي") + (s.commission_ref ? ' · رقم العملية: <span dir="ltr" class="font-bold">' + esc(s.commission_ref) + '</span>' : '') + '</div>' +
             '<div class="flex gap-2"><button onclick="viewPrivate(\'proofs\',\'' + esc(s.commission_proof_path) + '\',\'إثبات تحويل ' + id + '\')" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">عرض الصورة</button>' +
-            '<button onclick="reviewCommission(\'' + id + '\', true)" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">تأكيد وإظهار للطيارين</button>' +
+            '<button onclick="reviewCommission(\'' + id + '\', true)" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">تأكيد الاستلام</button>' +
             '<button onclick="reviewCommission(\'' + id + '\', false)" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold">رفض</button></div>'
-            : '<div class="text-xs font-bold text-amber-700">' + (s.commission_status === "rejected" ? "تم رفض الإثبات، بانتظار صورة جديدة" : "بانتظار تحويل العميل") + '</div>') + '</div>';
+            : '<div class="text-xs font-bold text-amber-700">' + (s.commission_status === "rejected" ? "تم رفض الإثبات، بانتظار صورة جديدة" : "بانتظار تحويل الطيار") + '</div>') + '</div>';
       }).join("") : '<p class="text-xs text-slate-500">لا توجد طلبات بانتظار التأكيد.</p>');
       const f = document.getElementById("admin-settings");
       if (f && !f.dataset.filled && data.settings) {
         f.dataset.filled = "1";
-        document.getElementById("st-pct").value = cmPct();
+        document.getElementById("st-pct").value = cmFlat();
         document.getElementById("st-insta").value = data.settings.instapay_number || "";
         document.getElementById("st-voda").value = data.settings.vodafone_cash_number || "";
       }
@@ -1603,6 +1609,11 @@ const HY_BUILD="20261128-1";
       const rated = done.filter(s => s.rating);
       document.getElementById("driver-wallet").innerText = fmt(done.reduce((a, s) => a + (s.earning || 0), 0));
       document.getElementById("driver-trips-count").innerText = done.length + " رحلة" + (rated.length ? " · ★ " + (rated.reduce((a, s) => a + s.rating, 0) / rated.length).toFixed(1) : "");
+      const cmEl = document.getElementById("driver-commission");
+      if (cmEl) {
+        const owed = done.filter(s => s.payment === "cash" && (s.commission_amount || 0) > 0);
+        setHTML(cmEl, owed.length ? owed.map(s => '<div class="border border-slate-200 rounded-xl p-3 space-y-2"><div class="flex justify-between text-xs font-bold"><span class="tabular-nums">' + esc(s.id) + '</span><span>صافيك ' + fmt(s.earning != null ? s.earning : (s.price - s.commission_amount)) + ' ج.م من رسوم توصيل ' + fmt(s.price) + ' ج.م</span></div>' + commissionBlockRider(s) + '</div>').join("") : '<p class="text-xs text-slate-500">لا توجد عمولات مستحقة عليك.</p>');
+      }
 
       const avail = document.getElementById("driver-available-list");
       const openAll = data.shipments.filter(s => s.status === "requested");
@@ -1615,7 +1626,7 @@ const HY_BUILD="20261128-1";
       else setHTML(avail, open.map((s, i) =>
         '<div class="anim-card transition duration-200 hover:shadow-lg hover:-translate-y-0.5 border border-slate-200 rounded-xl p-4 space-y-2" style="animation-delay:' + Math.min(i * 70, 420) + 'ms">' +
           '<div class="flex justify-between"><span class="font-extrabold tabular-nums">' + esc(s.id) + '</span>' +
-          '<span class="font-extrabold text-emerald-600 tabular-nums">' + fmt(Math.round(s.price * (1 - COMMISSION))) + ' ج.م</span></div>' +
+          '<span class="font-extrabold text-emerald-600 tabular-nums">' + fmt(Math.max(0, s.price - Math.min(cmFlat(), s.price))) + ' ج.م صافيك</span></div>' +
           '<div class="text-sm font-semibold text-slate-700">' + routeText(s) + '</div>' + pickupBadge(s) +
           orderDetailsBlock(s) +
           '<div class="text-xs text-slate-500">' + esc(truckLabel(s)) + ' · ' + esc(s.distance) + ' كم · ' + esc(s.item_desc) +
@@ -1740,7 +1751,7 @@ const HY_BUILD="20261128-1";
       document.getElementById("kpi-total").innerText = all.length;
       document.getElementById("kpi-active").innerText = all.filter(s => s.status === "assigned" || s.status === "in_transit").length;
       document.getElementById("kpi-gmv").innerText = fmt(live.reduce((a, s) => a + s.price, 0)) + " ج.م";
-      document.getElementById("kpi-rev").innerText = fmt(Math.round(done.reduce((a, s) => a + s.price, 0) * COMMISSION)) + " ج.م";
+      document.getElementById("kpi-rev").innerText = fmt(done.reduce((a, s) => a + (s.commission_amount || 0), 0)) + " ج.م";
       const q = document.getElementById("admin-search").value.trim().toLowerCase();
       const rows = all.filter(s => !q || (s.id + " " + originName(s) + " " + destName(s)).toLowerCase().includes(q));
       setHTML(document.getElementById("admin-table-body"), rows.length ? rows.map((s, i) =>
@@ -1980,7 +1991,7 @@ const HY_BUILD="20261128-1";
       const r = await sb.from("nayzak_rider_profiles").select("*").eq("rider_id", me.id).maybeSingle(); const d = r.data || {};
       const f = "w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm";
       body.innerHTML = '<form class="space-y-3" onsubmit="return saveMyProfile(event)">' +
-        '<label class="block text-xs font-bold">نبذة عنك وطريقة شغلك<textarea id="pf-bio" rows="5" maxlength="600" class="' + f + ' mt-1" placeholder="مثال: سواق نقل ثقيل بخبرة 8 سنين، ملتزم بالمواعيد، بحافظ على الطرد...">' + esc(d.bio || "") + '</textarea></label>' +
+        '<label class="block text-xs font-bold">نبذة عنك وطريقة شغلك<textarea id="pf-bio" rows="5" maxlength="600" class="' + f + ' mt-1" placeholder="مثال: طيار دليفري بخبرة سنتين، بعرف المنطقة كويس، ملتزم بالوقت وبحافظ على الأوردر...">' + esc(d.bio || "") + '</textarea></label>' +
         '<label class="block text-xs font-bold">سنوات الخبرة<input id="pf-years" type="number" min="0" max="60" inputmode="numeric" class="' + f + ' mt-1" value="' + (d.years != null ? esc(d.years) : "") + '" /></label>' +
         '<label class="block text-xs font-bold">مناطق الشغل<input id="pf-areas" maxlength="120" class="' + f + ' mt-1" placeholder="اكتب المناطق اللي بتشتغل فيها" value="' + esc(d.areas || "") + '" /></label>' +
         '<label class="block text-xs font-bold">عن السيارة<input id="pf-veh" maxlength="200" class="' + f + ' mt-1" placeholder="جامبو 2022، مبردة، سقف مغلق" value="' + esc(d.vehicle_note || "") + '" /></label>' +
