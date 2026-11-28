@@ -1288,7 +1288,7 @@ const HY_BUILD="20261128-1";
     function switchRole(role) {
       if (!me) return;
       hyMenu(false);
-      if (me.role !== "admin") role = me.role;
+      if (me.role !== "admin") role = (me.role === "rider" ? "driver" : "shipper");
       currentRole = role;
       ["shipper", "driver", "admin"].forEach(r => {
         document.getElementById("view-" + r).classList.toggle("hidden", r !== role);
