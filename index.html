@@ -374,6 +374,7 @@ const HY_BUILD="20261128-1";
       </div>
       <button type="button" id="menu-profile" class="hy-menu-item hidden" onclick="hyMenu(false);openMyProfile()">ملفي كطيار (نبذة عني)</button>
       <button type="button" id="refresh-btn" class="hy-menu-item" onclick="refreshAndRender(true);hyMenu(false)">تحديث البيانات</button>
+      <a href="install.html" class="hy-menu-item">ثبّت نيزك على موبايلك</a>
       <a href="privacy.html" class="hy-menu-item">سياسة الخصوصية</a>
       <a href="terms.html" class="hy-menu-item">الشروط والأحكام</a>
       <button type="button" onclick="hyMenu(false);logout()" class="hy-menu-item mt-auto" style="background:var(--danger);color:#fff;border-color:transparent">تسجيل الخروج</button>
@@ -409,6 +410,7 @@ const HY_BUILD="20261128-1";
 
     <!-- ==================== 1. SHIPPER VIEW ==================== -->
     <section id="view-shipper" class="space-y-6">
+      <div id="home-ads"></div>
       <!-- Stores catalog -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex items-center justify-between">
@@ -720,6 +722,24 @@ const HY_BUILD="20261128-1";
         <div class="flex items-center justify-between"><h3 class="font-extrabold">شكاوى الدعم (من مساعد نيزك)</h3><span id="sup-count" class="text-xs font-bold" style="color:var(--text-muted)"></span></div>
         <div id="admin-support" class="space-y-2"></div>
       </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3" id="adm-ads">
+        <div class="flex items-center justify-between"><h3 class="font-extrabold">الإعلانات الممولة</h3><span id="adm-ads-count" class="text-xs text-slate-500"></span></div>
+        <p class="text-xs text-slate-500">بانر "إعلان" في الرئيسية، أو محل مميز في أول قايمة المحلات. بتحدد التواريخ وتوقف أو تشغل في أي وقت.</p>
+        <div id="adm-ads-list" class="space-y-2"></div>
+        <form id="ad-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2" onsubmit="return adSave(event)">
+          <select name="placement" class="border border-slate-300 rounded-xl px-2 py-2 text-sm"><option value="banner">بانر في الرئيسية</option><option value="featured">محل مميز في القايمة</option></select>
+          <input name="title" required maxlength="60" placeholder="عنوان الإعلان" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input name="body" maxlength="100" placeholder="سطر توضيحي (اختياري)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select name="store" id="ad-store" class="border border-slate-300 rounded-xl px-2 py-2 text-sm"></select>
+          <input name="link" dir="ltr" placeholder="رابط خارجي https://... (لو مفيش محل)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <label class="text-xs font-bold">صورة (اختياري)<input name="image" type="file" accept="image/*" class="mt-1 w-full text-xs" /></label>
+          <label class="text-xs font-bold">يبدأ<input name="start" type="date" class="mt-1 w-full border border-slate-300 rounded-xl px-2 py-1.5 text-sm" /></label>
+          <label class="text-xs font-bold">ينتهي<input name="end" type="date" class="mt-1 w-full border border-slate-300 rounded-xl px-2 py-1.5 text-sm" /></label>
+          <input name="sort" type="number" dir="ltr" placeholder="الترتيب (0 الأول)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <div class="flex gap-2"><button id="ad-save" class="flex-1 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">إضافة الإعلان</button><button type="button" id="ad-cancel" onclick="adReset()" class="hidden px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">إلغاء</button></div>
+        </form>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3" id="admin-settings">
         <h3 class="font-extrabold">إعدادات الدفع الكاش</h3>
         <form class="grid grid-cols-1 sm:grid-cols-3 gap-2" onsubmit="return saveSettings(event)">
@@ -795,7 +815,7 @@ const HY_BUILD="20261128-1";
     </section>
 
   </main>
-  <footer id="app-footer" class="hidden max-w-7xl mx-auto px-4 pb-8 text-xs text-slate-400 text-center no-print"><a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></footer>
+  <footer id="app-footer" class="hidden max-w-7xl mx-auto px-4 pb-8 text-xs text-slate-400 text-center no-print"><a href="install.html" class="underline">ثبّت التطبيق</a> · <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></footer>
 
   <!-- Image viewer -->
   <div id="img-modal" class="hidden fixed inset-0 bg-slate-900/80 z-[70] flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
@@ -854,7 +874,7 @@ const HY_BUILD="20261128-1";
     </div>
     <div class="hy-wrap text-center" style="padding-top:0">
       <button class="hy-btn bg-orange-500" onclick="hyShowLogin('register')">ابدأ الآن</button>
-      <p class="hy-sub mx-auto mt-6 text-sm">نيزك بيوصّل أوردرات المحلات للعملاء، وحسابات الطيارين بتتراجع وثائقها قبل التفعيل. <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></p>
+      <p class="hy-sub mx-auto mt-6 text-sm">نيزك بيوصّل أوردرات المحلات للعملاء، وحسابات الطيارين بتتراجع وثائقها قبل التفعيل. <a href="install.html" class="underline">ثبّت التطبيق</a> · <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></p>
     </div>
    </div>
    <!-- 2) الدخول / التسجيل -->
@@ -1148,7 +1168,7 @@ const HY_BUILD="20261128-1";
       if (!so.error) data.stores = so.data || [];
       if (!ct.error) data.storeCats = ct.data || [];
       if (!it.error) data.storeItems = it.data || [];
-      if (!of.error) data.offers = of.data || [];
+      if (!of.error) data.offers = of.data || []; loadAds();
       const mine = data.profiles.find(p => p.id === me.id); if (mine) me = mine;
     }
     async function refreshAndRender(manual) {
@@ -1161,7 +1181,7 @@ const HY_BUILD="20261128-1";
       clearInterval(pollTimer);
       pollTimer = setInterval(() => {
         const a = document.activeElement;
-        if (a && a.matches && a.matches("#driver-active-list input, #admin-search, #shipper-list input, #admin-settings input, input[type=file]")) return;
+        if (a && a.matches && a.matches("#driver-active-list input, #admin-search, #shipper-list input, #admin-settings input, #adm-ads input, #adm-ads select, input[type=file]")) return;
         refreshAndRender(false);
       }, 20000);
     }
@@ -1583,13 +1603,18 @@ const HY_BUILD="20261128-1";
     }
     function renderCatalog() {
       const areasEl = document.getElementById("cat-areas"); if (!areasEl) return;
+      renderHomeAds();
       setHTML(areasEl, AREAS.map(a => '<button onclick="setCatArea(\'' + a[0] + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.area === a[0] ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-300") + '">' + a[1] + '</button>').join(""));
       setHTML(document.getElementById("cat-kinds"), KINDS.map(k => '<button onclick="setCatKind(\'' + k[0] + '\')" class="text-xs font-bold px-3 py-1.5 rounded-full border ' + (catState.kind === k[0] ? "bg-orange-500 text-white border-orange-500" : "bg-white text-slate-600 border-slate-300") + '">' + k[1] + '</button>').join(""));
       const storesEl = document.getElementById("cat-stores"), viewEl = document.getElementById("cat-store-view");
       if (catState.storeId) { storesEl.classList.add("hidden"); } else { storesEl.classList.remove("hidden"); viewEl.classList.add("hidden"); }
       const list = (data.stores || []).filter(s => s.area === catState.area && s.kind === catState.kind);
       if (!catState.storeId) {
-        setHTML(storesEl, list.length ? list.map(s => {
+        const feat = featuredFor(catState.area, catState.kind); feat.forEach(x => adSeenOnce(x.a));
+        const featIds = feat.map(x => x.s.id);
+        const featHtml = feat.map(x => '<button onclick="adClick(\'' + esc(x.a.id) + '\')" class="text-right border-2 border-orange-300 rounded-2xl p-4 space-y-1 hover:shadow-md transition bg-orange-50/40 flex items-center gap-3">' + adImg(x.a, "w-14 h-14 rounded-xl object-cover shrink-0") +
+          '<span class="flex-1 min-w-0"><span class="inline-block text-[10px] font-bold text-slate-500 border border-slate-300 rounded px-1.5 py-0.5 mb-1">إعلان · مميز</span><span class="block font-extrabold text-slate-800">' + esc(x.a.title || x.s.name) + '</span><span class="block text-xs text-slate-500">' + esc(x.a.body || x.s.address || "") + '</span></span></button>').join("");
+        setHTML(storesEl, featHtml + (list.length ? list.filter(s => !featIds.includes(s.id)).map(s => {
           const offs = activeOffers(s.id);
           return '<button onclick="openStore(\'' + esc(s.id) + '\')" class="text-right border border-slate-200 rounded-2xl p-4 space-y-1 hover:shadow-md transition bg-white">' +
             '<div class="font-extrabold text-slate-800">' + esc(s.name) + '</div>' +
@@ -1597,7 +1622,7 @@ const HY_BUILD="20261128-1";
             (storeMenuCount(s.id) ? '' : '<div class="text-[11px] font-bold text-slate-400">المنيو لسه بيتجهز</div>') +
             (offs.length ? '<div class="text-xs font-bold text-orange-600">🏷️ ' + esc(offs[0].title) + '</div>' : "") +
             '</button>';
-        }).join("") : emptyBox("لا توجد محلات هنا لسه."));
+        }).join("") : (feat.length ? "" : emptyBox("لا توجد محلات هنا لسه."))));
         return;
       }
       viewEl.classList.remove("hidden");
@@ -1735,6 +1760,109 @@ const HY_BUILD="20261128-1";
       }).join(""));
     }
 
+    /* ---------- الإعلانات الممولة (بإدارة الأدمن) ---------- */
+    const adSeen = {};
+    function safeUrl(u) { try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; } catch (e) { return ""; } }
+    function adLive(a) { const now = new Date().toISOString(); return a.active && (!a.starts_at || a.starts_at <= now) && (!a.ends_at || a.ends_at >= now); }
+    function liveAds(placement) { return (data.ads || []).filter(a => a.placement === placement && adLive(a)).sort((x, y) => (x.sort || 0) - (y.sort || 0)); }
+    async function loadAds() {
+      try { const r = await sb.from("nayzak_ads").select("*").order("sort", { ascending: true }); if (!r.error) data.ads = r.data || []; } catch (e) {}
+      renderCatalog(); if (typeof renderAdminAds === "function") renderAdminAds();
+    }
+    function adSeenOnce(a) { if (adSeen[a.id]) return; adSeen[a.id] = 1; try { sb.rpc("nayzak_ad_event", { p_id: a.id, p_kind: "view" }); } catch (e) {} }
+    function adImg(a, cls) { const u = safeUrl(a.image_url); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy" class="' + cls + '" />' : ""; }
+    function renderHomeAds() {
+      const el = document.getElementById("home-ads"); if (!el) return;
+      const list = catState.storeId ? [] : liveAds("banner");
+      list.forEach(adSeenOnce);
+      setHTML(el, list.length ? '<div class="flex gap-3 overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none">' + list.map(a =>
+        '<button onclick="adClick(\'' + esc(a.id) + '\')" class="snap-start shrink-0 w-full text-right bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3">' +
+          adImg(a, "w-16 h-16 rounded-xl object-cover shrink-0") +
+          '<span class="flex-1 min-w-0"><span class="inline-block text-[10px] font-bold text-slate-500 border border-slate-300 rounded px-1.5 py-0.5 mb-1">إعلان</span>' +
+          '<span class="block font-extrabold text-sm text-slate-800">' + esc(a.title) + '</span>' +
+          (a.body ? '<span class="block text-xs text-slate-500 mt-0.5">' + esc(a.body) + '</span>' : "") + '</span></button>').join("") + '</div>' : "");
+    }
+    function featuredFor(area, kind) {
+      return liveAds("featured").map(a => ({ a, s: (data.stores || []).find(s => s.id === a.store_id) })).filter(x => x.s && x.s.area === area && x.s.kind === kind);
+    }
+    function adClick(id) {
+      const a = (data.ads || []).find(x => x.id === id); if (!a) return;
+      try { sb.rpc("nayzak_ad_event", { p_id: id, p_kind: "click" }); } catch (e) {}
+      const st = a.store_id && (data.stores || []).find(s => s.id === a.store_id);
+      if (st) { catState.area = st.area; catState.kind = st.kind; openStore(st.id); const c = document.getElementById("cat-stores"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      const u = safeUrl(a.link_url); if (u) window.open(u, "_blank", "noopener");
+    }
+    /* admin */
+    let adEditId = null;
+    function adDate(v, end) { return v ? v + (end ? "T23:59:59+02:00" : "T00:00:00+02:00") : null; }
+    function adStatus(a) {
+      const now = new Date().toISOString();
+      if (!a.active) return '<span class="text-slate-500 font-bold">متوقف</span>';
+      if (a.ends_at && a.ends_at < now) return '<span class="text-red-600 font-bold">منتهي</span>';
+      if (a.starts_at && a.starts_at > now) return '<span class="text-amber-600 font-bold">مجدول</span>';
+      return '<span class="text-emerald-600 font-bold">شغال</span>';
+    }
+    function renderAdminAds() {
+      const el = document.getElementById("adm-ads-list"); if (!el || !me || me.role !== "admin") return;
+      const sel = document.getElementById("ad-store"); 
+      if (sel && sel.options.length !== (data.stores || []).length + 1) sel.innerHTML = '<option value="">بدون محل (رابط خارجي)</option>' + (data.stores || []).map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join("");
+      const ads = data.ads || [];
+      document.getElementById("adm-ads-count").textContent = ads.length + " إعلان";
+      setHTML(el, ads.length ? ads.map(a => {
+        const st = (data.stores || []).find(s => s.id === a.store_id);
+        return '<div class="border border-slate-200 rounded-xl p-3 flex items-center gap-3">' + adImg(a, "w-12 h-12 rounded-lg object-cover shrink-0") +
+          '<div class="flex-1 min-w-0 text-xs"><div class="font-extrabold text-sm text-slate-800">' + esc(a.title) + '</div>' +
+          '<div class="text-slate-500">' + (a.placement === "banner" ? "بانر الرئيسية" : "محل مميز") + (st ? " · " + esc(st.name) : (a.link_url ? " · رابط" : "")) +
+          (a.starts_at ? " · من " + esc(a.starts_at.slice(0, 10)) : "") + (a.ends_at ? " إلى " + esc(a.ends_at.slice(0, 10)) : "") + '</div>' +
+          '<div>' + adStatus(a) + ' · <span class="text-slate-500">مشاهدات ' + (a.views || 0) + ' · ضغطات ' + (a.clicks || 0) + '</span></div></div>' +
+          '<div class="flex flex-col gap-1 text-xs font-bold"><button onclick="adEdit(\'' + esc(a.id) + '\')" class="px-2 py-1 rounded bg-slate-100">تعديل</button>' +
+          '<button onclick="adToggle(\'' + esc(a.id) + '\',' + (!a.active) + ')" class="px-2 py-1 rounded bg-slate-100">' + (a.active ? "إيقاف" : "تشغيل") + '</button>' +
+          '<button onclick="adDelete(\'' + esc(a.id) + '\')" class="px-2 py-1 rounded text-red-600">حذف</button></div></div>';
+      }).join("") : '<p class="text-xs text-slate-400">مفيش إعلانات لسه. ضيف أول إعلان من الفورم.</p>');
+    }
+    function adEdit(id) {
+      const a = (data.ads || []).find(x => x.id === id); if (!a) return; adEditId = id;
+      const f = document.getElementById("ad-form");
+      f.placement.value = a.placement; f.title.value = a.title; f.body.value = a.body || ""; f.link.value = a.link_url || "";
+      f.store.value = a.store_id || ""; f.start.value = a.starts_at ? a.starts_at.slice(0, 10) : ""; f.end.value = a.ends_at ? a.ends_at.slice(0, 10) : ""; f.sort.value = a.sort || 0;
+      f.dataset.img = a.image_url || ""; document.getElementById("ad-save").textContent = "حفظ التعديل"; document.getElementById("ad-cancel").classList.remove("hidden");
+      f.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function adReset() { adEditId = null; const f = document.getElementById("ad-form"); f.reset(); f.dataset.img = ""; document.getElementById("ad-save").textContent = "إضافة الإعلان"; document.getElementById("ad-cancel").classList.add("hidden"); }
+    function adResize(file) {
+      return new Promise((res, rej) => {
+        const im = new Image(), u = URL.createObjectURL(file);
+        im.onload = () => { const m = 800, k = Math.min(1, m / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(new Error("الصورة مش مقروءة")), "image/jpeg", 0.82); };
+        im.onerror = () => rej(new Error("الصورة مش مقروءة")); im.src = u;
+      });
+    }
+    async function adSave(ev) {
+      ev.preventDefault(); const f = ev.target, btn = document.getElementById("ad-save"); btn.disabled = true;
+      try {
+        const store = f.store.value || null, link = f.link.value.trim();
+        if (link && !safeUrl(link)) throw new Error("الرابط لازم يبدأ بـ https://");
+        if (f.placement.value === "featured" && !store) throw new Error("المحل المميز لازم تختار له المحل");
+        if (!store && !link && f.placement.value === "banner") throw new Error("اختار محل أو حط رابط للإعلان");
+        let img = f.dataset.img || null;
+        const file = f.image.files[0];
+        if (file) {
+          const blob = await adResize(file), path = "ad-" + Date.now() + ".jpg";
+          const up = await sb.storage.from("nayzak-ads").upload(path, blob, { contentType: "image/jpeg" });
+          if (up.error) throw up.error;
+          img = sb.storage.from("nayzak-ads").getPublicUrl(path).data.publicUrl;
+        }
+        const row = { placement: f.placement.value, title: f.title.value.trim(), body: f.body.value.trim() || null, image_url: img, link_url: store ? null : (link || null),
+          store_id: store, starts_at: adDate(f.start.value, false), ends_at: adDate(f.end.value, true), sort: parseInt(f.sort.value) || 0 };
+        const r = adEditId ? await sb.from("nayzak_ads").update(row).eq("id", adEditId) : await sb.from("nayzak_ads").insert(row);
+        if (r.error) throw r.error;
+        toast(adEditId ? "اتحفظ التعديل" : "اتضاف الإعلان"); adReset(); await loadAds();
+      } catch (e) { toast(errMsg(e)); }
+      btn.disabled = false; return false;
+    }
+    async function adToggle(id, v) { const r = await sb.from("nayzak_ads").update({ active: v }).eq("id", id); if (r.error) return toast(errMsg(r.error)); await loadAds(); }
+    async function adDelete(id) { if (!confirm("حذف الإعلان نهائياً؟")) return; const r = await sb.from("nayzak_ads").delete().eq("id", id); if (r.error) return toast(errMsg(r.error)); await loadAds(); }
+
     /* ---------- إدارة المتاجر ---------- */
     let admStoreSel = null;
     async function reloadCatalog() {
@@ -1747,7 +1875,7 @@ const HY_BUILD="20261128-1";
       if (!so.error) data.stores = so.data || [];
       if (!ct.error) data.storeCats = ct.data || [];
       if (!it.error) data.storeItems = it.data || [];
-      if (!of.error) data.offers = of.data || [];
+      if (!of.error) data.offers = of.data || []; loadAds();
       renderCatalog(); renderAdminStores();
     }
     async function admAddStore(ev) {

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#E2500A">
+<title>ثبّت نيزك على موبايلك</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/pwa/favicon-48.png">
+<style>
+*{box-sizing:border-box}body{font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;margin:0;background:#fafaf9;color:#0f172a;line-height:1.9}
+.w{max-width:620px;margin:0 auto;padding:20px 16px 48px}
+a.back{color:#E2500A;font-weight:700;text-decoration:none;font-size:14px}
+h1{font-size:26px;margin:14px 0 4px}p.lead{color:#475569;margin:0 0 20px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-weight:700;color:#475569}
+.tabs button.on{background:#E2500A;border-color:#E2500A;color:#fff}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:6px 16px}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}
+li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f1f5f9}
+li:last-child{border:0}
+li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:#fff1ea;color:#E2500A;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px}
+.hide{display:none}.note{font-size:13px;color:#64748b;margin-top:14px}
+#go{display:none;width:100%;margin:0 0 14px;padding:14px;border:0;border-radius:14px;background:#E2500A;color:#fff;font:inherit;font-weight:800;font-size:16px}
+</style></head><body><div class="w">
+<a class="back" href="index.html">← الرجوع لنيزك</a>
+<h1>ثبّت نيزك على موبايلك</h1>
+<p class="lead">من غير متجر ومن غير تحميل. أيقونة على الشاشة الرئيسية وتفتح زي أي تطبيق.</p>
+<button id="go">ثبّت دلوقتي</button>
+<div class="tabs"><button id="t-a" class="on" onclick="tab('a')">أندرويد (كروم)</button><button id="t-i" onclick="tab('i')">آيفون (سفاري)</button></div>
+<div id="p-a" class="card"><ol>
+<li>افتح الموقع في <b>كروم</b>.</li>
+<li>دوس على النقط التلاتة <b>⋮</b> فوق على اليمين.</li>
+<li>اختار <b>تثبيت التطبيق</b> (أو <b>إضافة إلى الشاشة الرئيسية</b>).</li>
+<li>دوس <b>تثبيت</b>. هتلاقي أيقونة نيزك على الشاشة.</li></ol></div>
+<div id="p-i" class="card hide"><ol>
+<li>لازم تفتح الموقع في <b>سفاري</b> (مش كروم).</li>
+<li>دوس على زرار المشاركة <b>⬆︎</b> تحت.</li>
+<li>انزل واختار <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+<li>دوس <b>إضافة</b>. هتلاقي أيقونة نيزك على الشاشة.</li></ol></div>
+<p class="note">لو الخيار مش ظاهر، اتأكد إنك فاتح الرابط الأصلي في المتصفح مش من جوه تطبيق تاني زي فيسبوك. افتحه من المتصفح.</p>
+</div>
+<script>
+function tab(x){document.getElementById('p-a').classList.toggle('hide',x!=='a');document.getElementById('p-i').classList.toggle('hide',x!=='i');document.getElementById('t-a').classList.toggle('on',x==='a');document.getElementById('t-i').classList.toggle('on',x==='i')}
+if(/iPhone|iPad|iPod/i.test(navigator.userAgent))tab('i');
+var dp;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;var b=document.getElementById('go');b.style.display='block';b.onclick=function(){dp.prompt()}});
+</script></body></html>
