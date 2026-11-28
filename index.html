@@ -172,8 +172,8 @@ const HY_BUILD="20261128-1";
     }
     .wa-bg { background:#F6EFE7; }
     html[data-theme="dark"] .wa-bg { background:#111827; }
-    .wa-bar { display:flex; gap:.5rem; align-items:center; padding:.5rem .6rem; background:var(--surface); border-top:1px solid var(--line); }
-    .wa-bar input { flex:1; border:1px solid var(--line); border-radius:999px; padding:.6rem 1rem; font-size:.9rem; background:var(--bg-1); color:var(--text); }
+    .wa-bar { flex:none; display:flex; gap:.5rem; align-items:center; padding:.5rem .6rem; background:var(--surface); border-top:1px solid var(--line); }
+    .wa-bar input { flex:1; min-width:0; width:100%; border:1px solid var(--line); border-radius:999px; padding:.6rem 1rem; font-size:.9rem; background:var(--bg-1); color:var(--text); }
     .wa-send { width:42px; height:42px; border-radius:50%; background:#E2500A; color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
     .wa-send svg { width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transform:scaleX(-1); }
     #chat-msgs { display:flex; flex-direction:column; }
@@ -915,7 +915,7 @@ const HY_BUILD="20261128-1";
 
   <!-- Support Chat -->
   <button id="sup-open" type="button" class="hidden fixed bottom-4 left-4 z-40 w-12 h-12 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-lg flex items-center justify-center" aria-label="مساعدة"><svg class='ic' viewBox='0 0 24 24' style="width:22px;height:22px"><path d='M4 5h16v11H9l-5 4z'/></svg></button>
-  <div id="sup-panel" class="hidden fixed bottom-20 left-4 z-40 w-80 max-w-[92vw] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col" style="height:420px;max-height:70vh">
+  <div id="sup-panel" class="hidden fixed bottom-20 left-4 z-40 w-80 max-w-[92vw] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden" style="height:420px;max-height:70vh">
     <div class="flex items-center justify-between px-3 py-2 border-b border-slate-100">
       <p class="font-extrabold text-sm">مساعد نيزك</p>
       <button id="sup-close" type="button" class="text-slate-400 font-extrabold px-2">✕</button>
