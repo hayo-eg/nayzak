@@ -1073,11 +1073,11 @@ const HY_BUILD="20261128-1";
     }
     const acceptShipment = async id => {
       if (!driverOnline) return toast("فعّل وضع (متصل) أولاً لاستقبال الطلبات.");
-      const pos = await getRiderPos();
-      if (!pos) { driverOnline = false; renderAll(); return toast("شغّل الـ GPS واسمح للمتصفح بمعرفة موقعك عشان تقدر تقبل الطلبات."); }
-      riderPos = pos;
+      const rp = await getRiderPos();
+      if (!rp.pos) { driverOnline = false; renderAll(); return toast(gpsHintMessage(rp.error)); }
+      riderPos = rp.pos;
       const so = data.shipments.find(x => x.id === id);
-      if (so && so.origin_lat != null && kmBetween(pos, [Number(so.origin_lat), Number(so.origin_lng)]) > riderRadiusKm)
+      if (so && so.origin_lat != null && kmBetween(riderPos, [Number(so.origin_lat), Number(so.origin_lng)]) > riderRadiusKm)
         return toast("الطلب ده خارج نطاقك المختار (" + riderRadiusKm + " كم).");
       return rpc("nayzak_accept_order", { p_id: id }, "تم قبول الطلب " + id + ". توجه لنقطة الاستلام.");
     };
@@ -1261,9 +1261,18 @@ const HY_BUILD="20261128-1";
     function setRiderRadius(v) { riderRadiusKm = parseInt(v, 10) || 4; try { localStorage.setItem("nz-radius", String(riderRadiusKm)); } catch (e) {} renderAll(); }
     function getRiderPos() {
       return new Promise(resolve => {
-        if (!navigator.geolocation) return resolve(null);
-        navigator.geolocation.getCurrentPosition(p => resolve([p.coords.latitude, p.coords.longitude]), () => resolve(null), { enableHighAccuracy: true, timeout: 8000 });
+        if (!navigator.geolocation) return resolve({ error: 0 });
+        navigator.geolocation.getCurrentPosition(
+          p => resolve({ pos: [p.coords.latitude, p.coords.longitude] }),
+          e => resolve({ error: (e && e.code) || 3 }),
+          { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
       });
+    }
+    function gpsHintMessage(code) {
+      if (code === 1) return "إذن الموقع مسدود للموقع. في Chrome: دوس على علامة القفل جنب العنوان ← الأذونات ← الموقع ← سماح، وبعدين دوس تحديد موقعي.";
+      if (code === 2) return "شغّل الـ GPS (خدمات الموقع) من إعدادات الموبايل وبعدين دوس تحديد موقعي.";
+      if (code === 0) return "المتصفح ده مش بيدعم تحديد الموقع. جرّب Chrome.";
+      return "تعذر تحديد الموقع دلوقتي. اتأكد إن الـ GPS شغال وجرب تاني.";
     }
     function kmBetween(c1, c2) {
       const R = 6371, dLat = (c2[0]-c1[0]) * Math.PI/180, dLon = (c2[1]-c1[1]) * Math.PI/180;
@@ -1271,17 +1280,17 @@ const HY_BUILD="20261128-1";
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
     function refreshRiderPos() {
-      getRiderPos().then(pos => {
-        if (!pos) return toast("تعذر تحديد موقعك. شغّل الـ GPS واسمح للمتصفح بمعرفة موقعك.");
-        riderPos = pos; renderAll();
+      getRiderPos().then(r => {
+        if (!r.pos) return toast(gpsHintMessage(r.error));
+        riderPos = r.pos; renderAll();
       });
     }
     function toggleDriverOnline() {
       if (driverOnline) { driverOnline = false; renderAll(); return; }
       toast("جاري تحديد موقعك...");
-      getRiderPos().then(pos => {
-        if (!pos) { driverOnline = false; renderAll(); return toast("شغّل الـ GPS واسمح للمتصفح بمعرفة موقعك عشان تقدر تستقبل طلبات."); }
-        riderPos = pos; driverOnline = true; renderAll();
+      getRiderPos().then(r => {
+        if (!r.pos) { driverOnline = false; renderAll(); return toast(gpsHintMessage(r.error)); }
+        riderPos = r.pos; driverOnline = true; renderAll();
       });
     }
 
