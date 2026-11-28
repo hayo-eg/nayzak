@@ -414,8 +414,8 @@ const HY_BUILD="20261128-1";
       <!-- Stores catalog -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-lg text-slate-800">اطلب من المحلات</h2>
-          <span class="hy-chip text-xs font-bold px-2.5 py-1 rounded-full">مطاعم وسوبر ماركت</span>
+          <h2 class="font-extrabold text-lg text-slate-800">اطلب أي حاجة</h2>
+          <span class="hy-chip text-xs font-bold px-2.5 py-1 rounded-full">محلات نيزك</span>
         </div>
         <div id="cat-areas" class="flex gap-2 flex-wrap"></div>
         <div id="cat-kinds" class="flex gap-2"></div>
@@ -835,9 +835,9 @@ const HY_BUILD="20261128-1";
       <div class="flex items-center gap-2"><button type="button" class="hy-toggle" onclick="hyToggleTheme()" aria-label="تبديل الوضع الليلي"><svg viewBox="0 0 24 24" class="hy-dark-only"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg viewBox="0 0 24 24" class="hy-light-only"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="hy-btn bg-orange-500" style="padding:.55rem 1.2rem" onclick="hyShowLogin('login')">دخول</button></div>
     </div>
     <section class="hy-wrap hy-hero">
-      <p class="hy-eyebrow">دليفري المحلات عند الطلب</p>
-      <h1 class="mt-3">اطلب من أي محل،<br><span class="hy-grad-text">ووصّل لبابك</span></h1>
-      <p class="hy-sub mx-auto">نيزك بيجيب لك أوردرك من المطاعم والسوبر ماركت، أو اكتب اللي انت عايزه وهو يشتريه لك. السعر قدامك قبل ما تأكد، وتابع الطيار لحد باب البيت.</p>
+      <p class="hy-eyebrow">أي حاجة توصلك لحد بابك</p>
+      <h1 class="mt-3">اطلب أي حاجة،<br><span class="hy-grad-text">وطيار يوصّلها لبابك</span></h1>
+      <p class="hy-sub mx-auto">اكتب اللي انت عايزه واطلبه، وأول طيار متاح يستلمه ويوصّله لك. تقدر تختار من المحلات اللي عندنا، زي مطعم مثلاً. السعر قدامك قبل ما تأكد، وتابع الطيار لحد باب البيت.</p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
         <button class="hy-btn bg-orange-500" onclick="hyShowLogin('register')">ابدأ الآن</button>
         <button class="hy-btn ghost" onclick="hyShowLogin('login')">لدي حساب، دخول</button>
@@ -845,7 +845,7 @@ const HY_BUILD="20261128-1";
     </section>
     <div class="hy-wrap" style="padding-top:0">
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1.1 1.6 2.5 1.6 2.5-.5 2.5-1.5"/></svg></div><h3 class="font-extrabold mt-3">اطلب من المحلات</h3><p class="text-sm mt-1" style="color:var(--text-muted)">اختار المطعم أو السوبر ماركت والأصناف من المنيو، أو اكتب أوردرك بنفسك لو مش لاقي اللي عايزه.</p></div>
+        <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1.1 1.6 2.5 1.6 2.5-.5 2.5-1.5"/></svg></div><h3 class="font-extrabold mt-3">اطلب أي حاجة</h3><p class="text-sm mt-1" style="color:var(--text-muted)">اكتب أوردرك بنفسك، أو اختار من محلات نيزك والأصناف من المنيو لو تحب.</p></div>
         <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3 class="font-extrabold mt-3">الطيار بيشتري ويوصل</h3><p class="text-sm mt-1" style="color:var(--text-muted)">الطيار بيجيب الأوردر من المحل ويوصله لك، وانت شايف حالته خطوة بخطوة.</p></div>
         <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3 class="font-extrabold mt-3">تسليم برمز OTP</h3><p class="text-sm mt-1" style="color:var(--text-muted)">الطلب ما يتسلّم إلا بالرمز اللي معاك، فتتأكد إنه وصل للشخص الصح.</p></div>
         <div class="hy-card"><div class="hy-ico"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><h3 class="font-extrabold mt-3">تدفع كاش عند الباب</h3><p class="text-sm mt-1" style="color:var(--text-muted)">سعر الأصناف ورسوم التوصيل واضحين قبل التأكيد، وبتدفع للطيار لما يوصلك.</p></div>
@@ -903,7 +903,7 @@ const HY_BUILD="20261128-1";
         <input id="r-phone" required inputmode="tel" placeholder="رقم الجوال (01xxxxxxxxx) أو الإيميل" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         <select id="r-role" onchange="toggleDriverFields()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white">
           <option value="customer">عميل (أطلب دليفري)</option>
-          <option value="shop">محل / مطعم (أطلب طيارين لطلباتي)</option>
+          <option value="shop">محل (أطلب طيارين لطلباتي)</option>
           <option value="rider">طيار (أوصّل الطلبات)</option>
         </select>
         <input id="r-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="كلمة المرور (8 أحرف على الأقل)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
@@ -1063,7 +1063,7 @@ const HY_BUILD="20261128-1";
     const CONFIGURED = !/PASTE_YOUR/.test(SUPABASE_URL + SUPABASE_ANON_KEY);
     const sb = (CONFIGURED && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const PHONE_DOMAIN = "phone.nayzak.app";
-    const ROLE_LABEL = { admin: "مدير النظام", customer: "عميل", shop: "محل / مطعم", rider: "طيار" };
+    const ROLE_LABEL = { admin: "مدير النظام", customer: "عميل", shop: "محل", rider: "طيار" };
     let currentRole = "shipper", me = null, mapReady = false, pollTimer = null;
     let data = { shipments: [], profiles: [], kycs: [], secrets: {}, tickets: [] };
     let driverOnline = false;
@@ -1604,7 +1604,7 @@ const HY_BUILD="20261128-1";
 
     /* ---------- كتالوج المحلات ---------- */
     const AREAS = [["new_damietta", "دمياط الجديدة"], ["old_damietta", "دمياط القديمة"], ["ras_el_bar", "راس البر"]];
-    const KINDS = [["restaurant", "مطاعم"], ["supermarket", "سوبر ماركت"]];
+    const KINDS = [["restaurant", "أكل وشرب"], ["supermarket", "بقالة"]];
     let catState = { area: "new_damietta", kind: "restaurant", storeId: null, catId: null };
     let cart = { storeId: null, lines: {} };
 
