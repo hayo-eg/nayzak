@@ -848,7 +848,7 @@ const HY_BUILD="20261128-1";
         <input id="r-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="كلمة المرور (8 أحرف على الأقل)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         <input id="r-pass2" type="password" required autocomplete="new-password" placeholder="تأكيد كلمة المرور" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         <div id="driver-fields" class="hidden space-y-3 border-t pt-3">
-          <p class="text-xs font-extrabold text-slate-700">توثيق الطيار: صورة البطاقة (أمامي وخلفي) والرقم القومي مطلوبة</p>
+          <p class="text-xs font-extrabold text-slate-700">توثيق الطيار: صورة البطاقة (أمامي وخلفي) + الرقم القومي + 3 صور لوجهك (من غير كاب أو كمامة)</p>
           <input id="r-from" list="gov-list" placeholder="بلد الطيار / المحافظة (اختياري)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
           <datalist id="gov-list"><option value="القاهرة"><option value="الجيزة"><option value="الإسكندرية"><option value="القليوبية"><option value="الشرقية"><option value="الدقهلية"><option value="الغربية"><option value="المنوفية"><option value="البحيرة"><option value="الإسماعيلية"><option value="السويس"><option value="بورسعيد"><option value="الفيوم"><option value="بني سويف"><option value="المنيا"><option value="أسيوط"><option value="سوهاج"><option value="قنا"><option value="الأقصر"><option value="أسوان"></datalist>
           <input id="r-natid" inputmode="numeric" maxlength="14" dir="ltr" placeholder="الرقم القومي (14 رقم) - مطلوب" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
@@ -857,7 +857,15 @@ const HY_BUILD="20261128-1";
             <label class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 hover:border-orange-400"><span class="block mb-1">البطاقة (خلفي) *</span><img id="pv-face" alt="" class="hidden w-full h-16 object-cover rounded-lg" /><span id="ph-face" class="block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='9' cy='10' r='.6'/><circle cx='15' cy='10' r='.6'/><path d='M8.5 14.5c1.9 2 5.1 2 7 0'/></svg></span><input id="r-facephoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewPhoto(this,'pv-face','ph-face')" /></label>
             <label class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 hover:border-orange-400"><span class="block mb-1">الموتوسيكل (اختياري)</span><img id="pv-car" alt="" class="hidden w-full h-16 object-cover rounded-lg" /><span id="ph-car" class="block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M2 7h12v9H2zM14 10h4l3 3v3h-7'/><circle cx='7' cy='17' r='1.8'/><circle cx='17' cy='17' r='1.8'/></svg></span><input id="r-carphoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewPhoto(this,'pv-car','ph-car')" /></label>
           </div>
-          <label class="flex items-start gap-2 text-xs text-slate-600"><input id="r-consent" type="checkbox" class="mt-0.5 accent-orange-500" /><span>أوافق على استخدام صورة بطاقتي للتحقق من هويتي فقط، ومراجعتها من إدارة المنصة، وعلى <a href="privacy.html" target="_blank" class="underline">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" class="underline">الشروط</a>.</span></label>
+          <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+            <p class="text-xs font-extrabold text-slate-700">صور وجهك (3 صور) — خطوة خطوة بالكاميرا، من غير كاب أو كمامة وفي إضاءة كويسة</p>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold" id="face-slots">
+              <div class="fv-slot border-2 border-dashed border-slate-300 rounded-xl p-2" data-step="front"><span class="block mb-1">وشك من قدام *</span><img class="fv-pv hidden w-full h-16 object-cover rounded-lg" alt="" /><span class="fv-ph block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='9' cy='10' r='.6'/><circle cx='15' cy='10' r='.6'/><path d='M8.5 14.5c1.9 2 5.1 2 7 0'/></svg></span><button type="button" class="fv-btn mt-1 w-full py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">افتح الكاميرا</button><p class="fv-st hidden text-[11px] font-bold mt-1"></p></div>
+              <div class="fv-slot border-2 border-dashed border-slate-300 rounded-xl p-2" data-step="right"><span class="block mb-1">وشك يمين *</span><img class="fv-pv hidden w-full h-16 object-cover rounded-lg" alt="" /><span class="fv-ph block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='13' cy='10' r='.6'/><path d='M10.5 14.5c1 1.2 3 1.4 4.5.8'/></svg></span><button type="button" class="fv-btn mt-1 w-full py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">افتح الكاميرا</button><p class="fv-st hidden text-[11px] font-bold mt-1"></p></div>
+              <div class="fv-slot border-2 border-dashed border-slate-300 rounded-xl p-2" data-step="left"><span class="block mb-1">وشك شمال *</span><img class="fv-pv hidden w-full h-16 object-cover rounded-lg" alt="" /><span class="fv-ph block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='11' cy='10' r='.6'/><path d='M13.5 14.5c-1 1.2-3 1.4-4.5.8'/></svg></span><button type="button" class="fv-btn mt-1 w-full py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">افتح الكاميرا</button><p class="fv-st hidden text-[11px] font-bold mt-1"></p></div>
+            </div>
+          </div>
+          <label class="flex items-start gap-2 text-xs text-slate-600"><input id="r-consent" type="checkbox" class="mt-0.5 accent-orange-500" /><span>أوافق على استخدام صورة بطاقتي وصور وجهي للتحقق من هويتي فقط، ومراجعتها من إدارة المنصة، وعلى <a href="privacy.html" target="_blank" class="underline">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" class="underline">الشروط</a>.</span></label>
         </div>
         <button class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-2.5 rounded-xl">إنشاء الحساب</button>
       </form>
@@ -867,6 +875,22 @@ const HY_BUILD="20261128-1";
       <p class="mt-4 text-xs text-slate-400 text-center"><a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></p>
     </div>
    </div>
+  </div>
+
+  <!-- Face Capture Overlay -->
+  <div id="cam-overlay" class="hidden fixed inset-0 bg-slate-900/80 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3">
+      <p id="cam-title" class="font-extrabold text-center"></p>
+      <p id="cam-tip" class="text-xs text-slate-500 text-center font-bold"></p>
+      <video id="cam-video" autoplay playsinline muted class="w-full rounded-xl bg-slate-900 aspect-[3/4] object-cover" style="transform:scaleX(-1)"></video>
+      <p id="cam-err" class="hidden text-xs text-red-600 font-bold text-center"></p>
+      <div class="flex gap-2">
+        <button id="cam-shot" type="button" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm disabled:opacity-60">التقط الصورة</button>
+        <button id="cam-cancel" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 font-bold text-sm">إلغاء</button>
+      </div>
+      <button id="cam-fallback" type="button" class="w-full text-xs text-slate-500 underline font-bold">الكاميرا مش شغالة؟ ارفع صورة من المعرض</button>
+      <input id="cam-file" type="file" accept="image/*" class="hidden" />
+    </div>
   </div>
 
   <!-- Waybill Print Modal -->
@@ -1788,7 +1812,7 @@ const HY_BUILD="20261128-1";
         if (!k) return '<tr class="anim-fade" style="animation-delay:' + Math.min(i * 40, 400) + 'ms"><td class="p-3 font-semibold">' + esc(u.name) + '</td><td class="p-3" colspan="5"><span class="text-xs text-slate-400">لا توجد وثائق</span></td></tr>';
         return '<tr class="anim-fade" style="animation-delay:' + Math.min(i * 40, 400) + 'ms"><td class="p-3 font-semibold">' + esc(u.name) + '<div class="text-xs text-slate-400 tabular-nums" dir="ltr">' + esc(u.login_id) + '</div></td>' +
           '<td class="p-3">' + esc(k.from_place || '—') + '</td><td class="p-3 font-bold tabular-nums" dir="ltr">' + esc(k.national_id || '—') + '</td>' +
-          '<td class="p-3 whitespace-nowrap">' + btn(k.id_path, "بطاقة أمامي") + btn(k.id_back_path, "بطاقة خلفي") + btn(k.bike_path, "الموتوسيكل") + '</td>' +
+          '<td class="p-3 whitespace-nowrap">' + btn(k.id_path, "بطاقة أمامي") + btn(k.id_back_path, "بطاقة خلفي") + btn(k.face_path, "وجه أمامي") + btn(k.face_right_path, "وجه يمين") + btn(k.face_left_path, "وجه شمال") + btn(k.bike_path, "الموتوسيكل") + '</td>' +
           '<td class="p-3">' + (KYC_LABEL[k.status] || "") + '</td><td class="p-3 whitespace-nowrap">' +
           (k.status !== "approved" ? '<button onclick="reviewKyc(\'' + esc(u.id) + '\', true)" class="text-xs px-2 py-1 rounded bg-emerald-600 text-white font-bold">اعتماد</button> ' : '') +
           (k.status !== "rejected" ? '<button onclick="reviewKyc(\'' + esc(u.id) + '\', false)" class="text-xs px-2 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 font-bold">رفض</button>' : '') + '</td></tr>';
@@ -1888,6 +1912,7 @@ const HY_BUILD="20261128-1";
         files = ["r-idphoto", "r-facephoto", "r-carphoto"].map(i => document.getElementById(i).files[0]);
         if (!/^\d{14}$/.test(natid)) { authError("اكتب الرقم القومي (14 رقم)"); return false; }
         if (!files[0] || !files[1]) { authError("لازم ترفع صورة البطاقة (أمامي وخلفي)"); return false; }
+        if (!faceCaptures.front || !faceCaptures.right || !faceCaptures.left) { authError("لازم تصوّر وشك 3 صور (قدام ويمين وشمال) من غير كاب أو كمامة"); return false; }
         if (!document.getElementById("r-consent").checked) { authError("لازم توافق على استخدام الصور للتحقق من الهوية"); return false; }
       }
       const btn = e.submitter; if (btn) { btn.disabled = true; btn.classList.add("is-loading"); }
@@ -1904,7 +1929,12 @@ const HY_BUILD="20261128-1";
             const up = await sb.storage.from("nayzak-kyc").upload(paths[i], imgs[i].blob, { contentType: "image/jpeg", upsert: true });
             if (up.error) throw up.error;
           }
-          const ins = await sb.from("nayzak_rider_kyc").insert({ rider_id: uid, from_place: from || null, national_id: natid, id_path: paths[0], id_back_path: paths[1], bike_path: imgs[2] ? paths[2] : null });
+          const fpaths = { facefront: faceCaptures.front.blob, faceright: faceCaptures.right.blob, faceleft: faceCaptures.left.blob };
+          for (const fn of Object.keys(fpaths)) {
+            const up = await sb.storage.from("nayzak-kyc").upload(uid + "/" + fn + ".jpg", fpaths[fn], { contentType: "image/jpeg", upsert: true });
+            if (up.error) throw up.error;
+          }
+          const ins = await sb.from("nayzak_rider_kyc").insert({ rider_id: uid, from_place: from || null, national_id: natid, id_path: paths[0], id_back_path: paths[1], bike_path: imgs[2] ? paths[2] : null, face_path: uid + "/facefront.jpg", face_right_path: uid + "/faceright.jpg", face_left_path: uid + "/faceleft.jpg" });
           if (ins.error) throw ins.error;
         }
         await enterApp();
@@ -1912,6 +1942,156 @@ const HY_BUILD="20261128-1";
       finally { if (btn) { btn.disabled = false; btn.classList.remove("is-loading"); } }
       return false;
     }
+
+    /* ===== Face verification capture (on-device, MediaPipe) ===== */
+    const FACE_STEPS = {
+      front: { t: "صورة الوش من قدام", tip: "بصّ للكاميرا على طول، وشك كله جوه الكادر" },
+      right: { t: "صورة الوش يمين", tip: "لفّ وشك ناحية كتفك اليمين" },
+      left:  { t: "صورة الوش شمال", tip: "لفّ وشك ناحية كتفك الشمال" }
+    };
+    const faceCaptures = { front: null, right: null, left: null };
+    let camStream = null, camStep = null, faceLm = null, faceLmLoading = null;
+
+    function getFaceLandmarker() {
+      if (faceLm) return Promise.resolve(faceLm);
+      if (!faceLmLoading) faceLmLoading = (async () => {
+        const v = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+        const fs = await v.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+        faceLm = await v.FaceLandmarker.createFromOptions(fs, {
+          baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "GPU" },
+          runningMode: "IMAGE", numFaces: 2, outputFacialTransformationMatrixes: true
+        });
+        return faceLm;
+      })();
+      return faceLmLoading;
+    }
+    function skinRatio(ctx, x, y, w, h, W, H) {
+      const px = Math.max(0, Math.round(x * W)), py = Math.max(0, Math.round(y * H));
+      const pw = Math.min(W - px, Math.round(w * W)), ph = Math.min(H - py, Math.round(h * H));
+      if (pw < 4 || ph < 4) return 1;
+      let d; try { d = ctx.getImageData(px, py, pw, ph).data; } catch (e) { return 1; }
+      let skin = 0, tot = 0;
+      for (let i = 0; i < d.length; i += 16) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        tot++;
+        if (r > 60 && g > 30 && b > 15 && r > b && r >= g - 10 && (r - Math.min(g, b)) > 8) skin++;
+      }
+      return tot ? skin / tot : 1;
+    }
+    async function validateFaceSource(source, step) {
+      const lm = await getFaceLandmarker();
+      const res = lm.detect(source);
+      if (!res.faceLandmarks || !res.faceLandmarks.length) return { ok: false, err: "مش لاقيين وش واضح. قرّب وشك من الكاميرا وخلي الإضاءة كويسة." };
+      if (res.faceLandmarks.length > 1) return { ok: false, err: "لازم تكون لوحدك في الصورة." };
+      const pts = res.faceLandmarks[0];
+      let yaw = 0;
+      const mat = res.facialTransformationMatrixes && res.facialTransformationMatrixes[0];
+      if (mat) { const d = mat.data; yaw = Math.atan2(-d[2], d[0]) * 180 / Math.PI; }
+      if (step === "front" && Math.abs(yaw) > 18) return { ok: false, err: "بصّ للكاميرا على طول، متلفّش وشك." };
+      if (step === "right" && yaw < 12) return { ok: false, err: "لفّ وشك يمين أكتر (ناحية كتفك اليمين)." };
+      if (step === "left" && yaw > -12) return { ok: false, err: "لفّ وشك شمال أكتر (ناحية كتفك الشمال)." };
+      const W = source.videoWidth || source.naturalWidth || source.width, H = source.videoHeight || source.naturalHeight || source.height;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(source, 0, 0, W, H);
+      const mouth = pts[13], chin = pts[152], browL = pts[105], browR = pts[334];
+      if (mouth && chin) {
+        const skin = skinRatio(cx, mouth.x - 0.06, mouth.y - 0.01, 0.12, Math.max(0.03, chin.y - mouth.y + 0.02), W, H);
+        if (skin < 0.18) return { ok: false, err: "شيل الكمامة أو أي حاجة مغطية بقك ودقّتك، وصوّر تاني." };
+      }
+      if (browL && browR) {
+        const midx = (browL.x + browR.x) / 2, span = Math.abs(browR.x - browL.x);
+        const skin = skinRatio(cx, midx - span * 0.7, browL.y - span * 0.9, span * 1.4, span * 0.7, W, H);
+        if (skin < 0.10) return { ok: false, err: "شيل الكاب أو الطاقية عشان جبهتك تكون ظاهرة، وصوّر تاني." };
+      }
+      return { ok: true, yaw: yaw };
+    }
+    function fvSlot(step) { return document.querySelector('.fv-slot[data-step="' + step + '"]'); }
+    function fvSetStatus(step, msg, good) {
+      const s = fvSlot(step); if (!s) return;
+      const st = s.querySelector(".fv-st");
+      st.textContent = msg || ""; st.classList.toggle("hidden", !msg);
+      st.style.color = good ? "#047857" : "#dc2626";
+    }
+    function fvAccept(step, blob, url) {
+      faceCaptures[step] = { blob: blob, url: url };
+      const s = fvSlot(step);
+      s.querySelector(".fv-pv").src = url; s.querySelector(".fv-pv").classList.remove("hidden");
+      s.querySelector(".fv-ph").classList.add("hidden");
+      s.classList.remove("border-dashed", "border-slate-300"); s.style.borderColor = "#10b981";
+      fvSetStatus(step, "تمام ✓", true);
+    }
+    function fvReset(step) {
+      faceCaptures[step] = null;
+      const s = fvSlot(step); if (!s) return;
+      s.querySelector(".fv-pv").classList.add("hidden"); s.querySelector(".fv-ph").classList.remove("hidden");
+      s.style.borderColor = ""; s.classList.add("border-dashed", "border-slate-300");
+      fvSetStatus(step, "", false);
+    }
+    function camErr(m) { const e = document.getElementById("cam-err"); e.textContent = m || ""; e.classList.toggle("hidden", !m); }
+    async function openFaceCam(step) {
+      camStep = step;
+      fvReset(step);
+      document.getElementById("cam-title").textContent = FACE_STEPS[step].t;
+      document.getElementById("cam-tip").textContent = FACE_STEPS[step].tip + " — من غير كاب أو كمامة";
+      camErr(""); document.getElementById("cam-overlay").classList.remove("hidden");
+      const vid = document.getElementById("cam-video");
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        vid.srcObject = camStream;
+      } catch (e) {
+        camErr("مش قادرين نوصل للكاميرا. اسمح للمتصفح باستخدامها، أو ارفع صورة من المعرض.");
+      }
+      try { getFaceLandmarker(); } catch (e) {}
+    }
+    function closeFaceCam() {
+      if (camStream) { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; }
+      document.getElementById("cam-video").srcObject = null;
+      document.getElementById("cam-overlay").classList.add("hidden");
+      camStep = null;
+    }
+    async function shotFace() {
+      const btn = document.getElementById("cam-shot"), vid = document.getElementById("cam-video");
+      if (!camStream || !vid.videoWidth) return camErr("الكاميرا مش جاهزة لسه.");
+      btn.disabled = true; camErr("بنراجع الصورة...");
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = vid.videoWidth; cv.height = vid.videoHeight;
+        const cx = cv.getContext("2d");
+        cx.translate(cv.width, 0); cx.scale(-1, 1);
+        cx.drawImage(vid, 0, 0);
+        cx.setTransform(1, 0, 0, 1, 0, 0);
+        const r = await validateFaceSource(cv, camStep);
+        if (!r.ok) { camErr(r.err); return; }
+        const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.9));
+        fvAccept(camStep, blob, URL.createObjectURL(blob));
+        closeFaceCam();
+      } catch (e) { camErr("حصل خطأ أثناء الفحص. جرّب تاني."); }
+      finally { btn.disabled = false; if (!camErr) camErr(""); const ce = document.getElementById("cam-err"); if (ce.textContent === "بنراجع الصورة...") camErr(""); }
+    }
+    async function faceFileChosen(inp) {
+      const f = inp.files && inp.files[0]; inp.value = "";
+      if (!f || !camStep) return;
+      camErr("بنراجع الصورة...");
+      try {
+        const img = new Image();
+        img.src = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); });
+        await img.decode();
+        const r = await validateFaceSource(img, camStep);
+        if (!r.ok) { camErr(r.err); return; }
+        const cv = document.createElement("canvas");
+        cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+        cv.getContext("2d").drawImage(img, 0, 0);
+        const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.9));
+        fvAccept(camStep, blob, URL.createObjectURL(blob));
+        closeFaceCam();
+      } catch (e) { camErr("حصل خطأ أثناء الفحص. جرّب تاني."); }
+    }
+    document.querySelectorAll(".fv-btn").forEach(b => b.addEventListener("click", () => openFaceCam(b.closest(".fv-slot").dataset.step)));
+    document.getElementById("cam-shot").addEventListener("click", shotFace);
+    document.getElementById("cam-cancel").addEventListener("click", closeFaceCam);
+    document.getElementById("cam-fallback").addEventListener("click", () => document.getElementById("cam-file").click());
+    document.getElementById("cam-file").addEventListener("change", e => faceFileChosen(e.target));
+    /* ===== end face verification ===== */
     async function enterApp() {
       const { data: u } = await sb.auth.getUser();
       if (!u || !u.user) return;
