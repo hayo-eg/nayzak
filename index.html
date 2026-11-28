@@ -1968,6 +1968,20 @@ const HY_BUILD="20261128-1";
       f.reset(); toast("اتضاف المحل"); await reloadCatalog();
       return false;
     }
+    function parseGmapsLatLng(t) {
+      t = decodeURIComponent(String(t || "").trim());
+      const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&](?:q|ll|query|destination)=(-?\d+\.\d+)[, +](-?\d+\.\d+)/, /^\s*(-?\d+\.\d+)\s*[,،\s]\s*(-?\d+\.\d+)\s*$/];
+      for (const r of pats) { const m = t.match(r); if (m) { const a = parseFloat(m[1]), b = parseFloat(m[2]); if (a > 30.9 && a < 31.9 && b > 31.3 && b < 32.2) return [a, b]; return "out"; } }
+      return null;
+    }
+    async function admSetLoc(ev, id) {
+      ev.preventDefault(); const v = ev.target.gl.value; const c = parseGmapsLatLng(v);
+      if (c === "out") return toast("الموقع ده برة منطقة دمياط. راجع اللينك."), false;
+      if (!c) return toast(/goo\.gl|g\.page/.test(v) ? "اللينك المختصر مش بيتقرا. افتحه وانسخ اللينك الطويل." : "مش لاقي إحداثيات في اللينك."), false;
+      const { error } = await sb.from("nayzak_stores").update({ lat: c[0], lng: c[1] }).eq("id", id);
+      if (error) return toast(errMsg(error));
+      toast("اتحفظ الموقع"); await reloadCatalog(); return false;
+    }
     async function admAddCategory(ev, storeId) {
       ev.preventDefault(); const f = ev.target;
       const { error } = await sb.from("nayzak_store_categories").insert({ store_id: storeId, name: f.cname.value.trim(), sort: parseInt(f.csort.value, 10) || 0 });
@@ -2011,7 +2025,17 @@ const HY_BUILD="20261128-1";
       if (!st) { panel.innerHTML = '<p class="text-xs text-slate-400">لا توجد محلات. ضيف أول محل من الفورم فوق.</p>'; return; }
       const cats = (data.storeCats || []).filter(c => c.store_id === st.id);
       const offs = (data.offers || []).filter(o => o.store_id === st.id);
+      const noLoc = stores.filter(x => x.lat == null || x.lng == null);
+      const AR = { new_damietta: "جديدة", old_damietta: "قديمة", ras_el_bar: "راس البر" };
       panel.innerHTML =
+        '<div class="border border-slate-200 rounded-xl p-3 space-y-2"><b class="text-sm">📍 الموقع على الخريطة</b>' +
+          (st.lat != null ? '<div class="text-xs text-green-700">متحدد: ' + Number(st.lat).toFixed(5) + ', ' + Number(st.lng).toFixed(5) + ' · <a class="underline text-blue-600" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + Number(st.lat) + ',' + Number(st.lng) + '">افتح في الخرائط</a></div>' : '<div class="text-xs text-red-600">الموقع مش متحدد لسه</div>') +
+          '<form class="flex gap-2" onsubmit="return admSetLoc(event,\'' + esc(st.id) + '\')">' +
+            '<input name="gl" dir="ltr" required placeholder="الصق لينك جوجل ماب أو الإحداثيات (31.42,31.81)" class="flex-1 border border-slate-300 rounded-lg px-2 py-1.5 text-xs" />' +
+            '<button class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-bold">حفظ الموقع</button></form>' +
+          '<div class="text-[11px] text-slate-400">افتح المحل في جوجل ماب، انسخ اللينك من شريط العنوان (اللينك الطويل). اللينك المختصر maps.app.goo.gl مش بيتقرا، افتحه الأول وانسخ الطويل.</div>' +
+          '<details class="text-xs"><summary class="cursor-pointer font-bold">محلات من غير موقع (' + noLoc.length + ')</summary><div class="mt-1 max-h-40 overflow-auto space-y-1">' +
+            noLoc.map(x => '<button type="button" onclick="admStoreSel=\'' + esc(x.id) + '\';renderAdminStores()" class="block w-full text-right px-2 py-1 rounded bg-slate-50 hover:bg-orange-50">' + esc(x.name) + ' <span class="text-slate-400">· ' + esc(AR[x.area] || x.area) + '</span></button>').join("") + '</div></details></div>' +
         cats.map(c => {
           const items = (data.storeItems || []).filter(i => i.category_id === c.id);
           return '<div class="border border-slate-200 rounded-xl p-3 space-y-2">' +
