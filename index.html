@@ -2859,9 +2859,9 @@ const HY_BUILD="20261128-1";
     async function pkSearch() {
       const q = (document.getElementById("pk-q").value || "").trim(), box = document.getElementById("pk-results");
       const my = ++pkSeq, ql = q.toLowerCase();
-      const own = (data.stores || []).filter(s => s.lat != null && s.lng != null && (!ql || ((s.name || "") + " " + (s.address || "") + " " + (AREA_AR[s.area] || "")).toLowerCase().includes(ql)))
+      const own = (data.stores || []).filter(s => (!ql || ((s.name || "") + " " + (s.address || "") + " " + (AREA_AR[s.area] || "")).toLowerCase().includes(ql)))
         .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar")).slice(0, ql ? 15 : 40)
-        .map(s => ({ name: s.name, sub: (AREA_AR[s.area] || "") + (s.address ? " · " + s.address : ""), lat: Number(s.lat), lng: Number(s.lng), own: true }));
+        .map(s => ({ name: s.name, sub: (AREA_AR[s.area] || "") + (s.address ? " · " + s.address : ""), lat: s.lat != null ? Number(s.lat) : null, lng: s.lng != null ? Number(s.lng) : null, own: true, area: s.area }));
       box.classList.remove("hidden");
       const draw = (arr, note) => { if (my !== pkSeq) return; window.__pk = arr; box.innerHTML = arr.length ? arr.map((r, i) => '<button type="button" onclick="pkChoose(' + i + ')" class="w-full text-right px-3 py-2.5 hover:bg-slate-50"><div class="text-sm font-bold text-slate-800">' + esc(r.name) + '</div><div class="text-[11px] font-normal text-slate-500">' + esc(r.sub || "") + (r.own ? "" : " · من الخريطة") + '</div></button>').join("") : '<div class="px-3 py-3 text-xs text-slate-500">' + esc(note || "مفيش نتايج. جرّب اسم تاني أو اختار من الخريطة.") + '</div>'; };
       draw(own, q.length < 3 ? "اكتب اسم المكان." : "بنبحث...");
@@ -2873,19 +2873,41 @@ const HY_BUILD="20261128-1";
         const osm = arr.map(r => { const a = r.address || {}; const nm = r.name || (r.display_name || "").split(",")[0];
           const sub = [a.road, a.suburb || a.neighbourhood || a.village || a.town || a.city_district, a.city || a.town || a.county].filter(Boolean);
           return { name: nm, sub: sub.filter((x, k) => sub.indexOf(x) === k).join("، "), lat: Number(r.lat), lng: Number(r.lon) }; })
-          .filter(r => r.name && !own.some(o => Math.abs(o.lat - r.lat) < 0.0004 && Math.abs(o.lng - r.lng) < 0.0004));
+          .filter(r => r.name && !own.some(o => o.lat != null && Math.abs(o.lat - r.lat) < 0.0004 && Math.abs(o.lng - r.lng) < 0.0004));
         draw(own.concat(osm), "");
       } catch (e) { draw(own, "تعذر البحث على الخريطة دلوقتي. اختار من القايمة أو من الخريطة."); }
     }
-    function pkChoose(i) {
-      const r = (window.__pk || [])[i]; if (!r) return;
-      pickup.mode = "map"; pickup.src = "map"; pickup.coords = [r.lat, r.lng]; pickup.label = r.name + (r.sub ? " - " + r.sub : "");
-      document.querySelectorAll(".pm-btn").forEach(b => { b.className = "pm-btn py-2 rounded-xl border " + (b.dataset.mode === "map" ? "bg-orange-500 text-white border-orange-500" : "bg-white text-slate-600 border-slate-300"); });
-      document.getElementById("origin").classList.add("hidden");
-      document.getElementById("pk-q").value = r.name; const box = document.getElementById("pk-results"); box.classList.add("hidden");
-      setPickupHint("الاستلام من: " + pickup.label, "bg-purple-50 text-purple-800");
+    const AREA_CENTER = { ras_el_bar: [31.5136, 31.8238], old_damietta: [31.4165, 31.8133], new_damietta: [31.4350, 31.6960] };
+    function pkApply(r, approx) {
+      pickup.keepLabel = true; pickup.pendingName = null; pickup.mode = "map"; pickup.src = "map"; pickup.coords = [r.lat, r.lng]; pickup.label = r.name + (r.sub ? " - " + r.sub : "");
+      setPickupHint("الاستلام من: " + pickup.label + (approx ? " (المكان تقريبي، تقدر تضغط على الخريطة تظبطه)" : ""), "bg-purple-50 text-purple-800");
       updateMapAndPrice(); renderOriginLabel();
       try { map.setView(pickup.coords, 16); } catch (e) {}
+    }
+    async function pkChoose(i) {
+      const r = (window.__pk || [])[i]; if (!r) return;
+      document.querySelectorAll(".pm-btn").forEach(b => { b.className = "pm-btn py-2 rounded-xl border " + (b.dataset.mode === "map" ? "bg-orange-500 text-white border-orange-500" : "bg-white text-slate-600 border-slate-300"); });
+      document.getElementById("origin").classList.add("hidden");
+      document.getElementById("pk-q").value = r.name; document.getElementById("pk-results").classList.add("hidden");
+      if (r.lat != null) return pkApply(r, false);
+      /* محل من قايمتنا من غير إحداثيات: نحاول نلاقيه على الخريطة، ولو لقيناه بنفس الاسم نستخدمه، وإلا العميل يحدد بالدبوس */
+      pickup.mode = "map"; pickup.src = "map"; pickup.coords = null; pickup.label = "";
+      setPickupHint("بندوّر على " + r.name + " في الخريطة...", "bg-sky-50 text-sky-800");
+      const c = AREA_CENTER[r.area] || AREA_CENTER.new_damietta, d = 0.05;
+      try {
+        const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+        const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ar&countrycodes=eg&bounded=1&viewbox=" + (c[1] - d) + "," + (c[0] + d) + "," + (c[1] + d) + "," + (c[0] - d) + "&q=" + encodeURIComponent(r.name);
+        const arr = await (await fetch(url, { signal: ctl.signal })).json();
+        const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
+        const hit = arr.find(x => { const n = norm(x.name || (x.display_name || "").split(",")[0]); return n && (norm(r.name).includes(n) || n.includes(norm(r.name))); });
+        if (hit) return pkApply({ name: r.name, sub: r.sub, lat: Number(hit.lat), lng: Number(hit.lon) }, false);
+      } catch (e) {}
+      try { map.setView(c, 14); } catch (e) {}
+      mapTarget = "origin";
+      pickup.label = ""; pickup.pendingName = r.name;
+      setPickupHint(r.name + " (" + (AREA_AR[r.area] || "") + "): مش لاقيين مكانه على الخريطة. اضغط على الخريطة مكان المحل بالظبط.", "bg-amber-50 text-amber-800");
+      const m = document.getElementById("map"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" });
+      updateMapAndPrice(); renderOriginLabel();
     }
     function renderOriginLabel() {
       let el = document.getElementById("origin-custom");
@@ -2965,6 +2987,7 @@ const HY_BUILD="20261128-1";
         const a = j.address || {}; const parts = [a.suburb || a.neighbourhood || a.village || a.town || a.city_district, a.city || a.town || a.county || a.state].filter(Boolean);
         const uniq = parts.filter((x, i) => parts.indexOf(x) === i).join("، "); if (!uniq) return;
         const tgt = kind === "dest" ? dest : pickup;
+        if (kind !== "dest" && pickup.keepLabel) return;
         if (tgt.coords && tgt.coords[0] === c[0] && tgt.coords[1] === c[1]) {
           tgt.label = (kind === "dest" ? "نقطة تسليم: " : "نقطة تحميل: ") + uniq;
           if (kind === "dest") { const el = document.getElementById("dest-custom"); if (el) el.textContent = tgt.label; } else renderOriginLabel();
@@ -2985,7 +3008,8 @@ const HY_BUILD="20261128-1";
         if (pickWantsMap && !pickup.coords) mapTarget = "origin";
       } else {
         pickup.coords = c; pickup.src = "map";
-        pickup.label = customName("", c[0], c[1], "origin"); geoLabel(c, "origin");
+        pickup.label = customName("", c[0], c[1], "origin");
+        if (pickup.pendingName) { pickup.label = pickup.pendingName + " - " + pickup.label; pickup.keepLabel = true; pickup.pendingName = null; renderOriginLabel(); } else { pickup.keepLabel = false; geoLabel(c, "origin"); }
         setPickupHint("تم تحديد موقع الاستلام على الخريطة.", "bg-purple-50 text-purple-800");
         if (destWantsMap && !dest.coords) mapTarget = "dest";
       }
