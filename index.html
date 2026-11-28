@@ -1639,7 +1639,7 @@ const HY_BUILD="20261128-1";
       else setHTML(act, mine.map((s, i) => {
         const locked = s.pickup_mode === "map" && s.goods_status !== "approved";
         const step = s.status === "assigned"
-          ? goodsBlockDriver(s) + '<button ' + (locked ? 'disabled ' : '') + 'onclick="startTrip(\'' + esc(s.id) + '\')" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm disabled:opacity-40 disabled:cursor-not-allowed">' + (locked ? 'بانتظار تأكيد العميل للطرد' : 'استلمت الطرد، ابدأ الرحلة') + '</button>'
+          ? goodsBlockDriver(s) + '<button ' + (locked ? 'disabled ' : '') + 'onclick="startTrip(\'' + esc(s.id) + '\')" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm disabled:opacity-40 disabled:cursor-not-allowed">' + (locked ? 'بانتظار تأكيد العميل للأوردر' : 'استلمت الأوردر، ابدأ التوصيلة') + '</button>'
           : '<div class="flex gap-2"><input id="otp-' + esc(s.id) + '" type="text" inputmode="numeric" maxlength="4" placeholder="رمز التسليم (4 أرقام)" class="flex-1 border border-slate-300 rounded-xl p-2 text-sm tabular-nums text-center" />' +
             '<button onclick="confirmDelivery(\'' + esc(s.id) + '\')" class="px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">تأكيد التسليم</button></div>';
         return '<div class="anim-card transition duration-200 hover:shadow-lg hover:-translate-y-0.5 border border-slate-200 rounded-xl p-4 space-y-2" style="animation-delay:' + Math.min(i * 70, 420) + 'ms">' +
