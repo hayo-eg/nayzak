@@ -2725,13 +2725,8 @@ const HY_BUILD="20261128-1";
       const key = pts.map(p => p.join(",")).join(";");
       if (pts.length >= 2 && (force || !trk.route || (Date.now() - trk.routeAt > 45000) || trk.route.key !== key && Date.now() - trk.routeAt > 20000)) {
         trk.routeAt = Date.now();
-        try {
-          const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
-          const u = "https://router.project-osrm.org/route/v1/driving/" + pts.map(p => p[1] + "," + p[0]).join(";") + "?overview=full&geometries=geojson";
-          const j = await (await fetch(u, { signal: ctl.signal })).json(); clearTimeout(tm);
-          if (j.code === "Ok" && j.routes[0]) trk.route = { key, line: j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]), km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60, real: true };
-          else throw new Error("route");
-        } catch (e) { trk.route = { key, line: pts, km: pts.slice(1).reduce((a, p, i) => a + hav(pts[i], p), 0) * 1.25, min: null, real: false }; }
+        /* no external routing: approximate straight line between the real markers */
+        trk.route = { key, line: pts, km: pts.slice(1).reduce((a, p, i) => a + hav(pts[i], p), 0) * 1.25, min: null, real: false };
       }
       if (trk.route && id === trk.id) {
         const col = cssVar("--accent-1") || "#E2693A";
@@ -2750,7 +2745,7 @@ const HY_BUILD="20261128-1";
       else if (!s.rider_id) n = "بانتظار قبول طيار.";
       else if (!loc) n = mine ? "جاري تحديد موقعك. فعّل الموقع وخلي الصفحة مفتوحة." : "الطيار لسه ما شاركش موقعه. هيظهر هنا أول ما يفتح التطبيق.";
       else { const ago = Math.max(0, Math.round((Date.now() - new Date(loc.updated_at).getTime()) / 1000)); n = ago < 30 ? "موقع الطيار مباشر الآن." : ago < 600 ? "آخر موقع للطيار من " + Math.ceil(ago / 60) + " دقيقة." : "آخر موقع قديم. ممكن الطيار قفل التطبيق."; }
-      if (trk.route && !trk.route.real) n += " (مسار تقريبي، تعذر تحميل مسار الطريق)";
+      if (trk.route && !trk.route.real) n += " (خط تقريبي بين النقاط، مش مسار الطريق الفعلي)";
       note.textContent = n;
       const nav = document.getElementById("track-nav");
       if (mine && d) { nav.classList.remove("hidden"); const dst = (s.status === "assigned" && o) ? o : d; nav.href = "https://www.google.com/maps/dir/?api=1&destination=" + dst[0] + "," + dst[1] + "&travelmode=driving"; nav.textContent = s.status === "assigned" ? "ملاحة لنقطة الاستلام (جوجل ماب)" : "ملاحة للوجهة (جوجل ماب)"; } else nav.classList.add("hidden");
