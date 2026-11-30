@@ -822,7 +822,7 @@ const HY_BUILD="20261128-1";
     </section>
 
   </main>
-  <footer id="app-footer" class="hidden max-w-7xl mx-auto px-4 pb-24 text-xs text-slate-400 text-center no-print"><a href="install.html" class="underline">ثبّت التطبيق</a> · <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></footer>
+  <footer id="app-footer" class="hidden max-w-7xl mx-auto px-4 pb-24 text-xs text-slate-400 text-center no-print"><a href="install.html" class="underline">ثبّت التطبيق</a> · <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a> · <a href="#" class="underline" onclick="supOpen();return false;">مساعد نيزك</a></footer>
 
   <!-- Image viewer -->
   <div id="img-modal" class="hidden fixed inset-0 bg-slate-900/80 z-[70] flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
@@ -881,7 +881,7 @@ const HY_BUILD="20261128-1";
     </div>
     <div class="hy-wrap text-center" style="padding-top:0">
       <button class="hy-btn bg-orange-500" onclick="hyShowLogin('register')">ابدأ الآن</button>
-      <p class="hy-sub mx-auto mt-6 text-sm">نيزك بيوصّل أوردرات المحلات للعملاء، وحسابات الطيارين بتتراجع وثائقها قبل التفعيل. <a href="install.html" class="underline">ثبّت التطبيق</a> · <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></p>
+      <p class="hy-sub mx-auto mt-6 text-sm">نيزك بيوصّل أوردرات المحلات للعملاء، وحسابات الطيارين بتتراجع وثائقها قبل التفعيل. <a href="install.html" class="underline">ثبّت التطبيق</a> · <a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a> · <a href="#" class="underline" onclick="supOpen();return false;">مساعد نيزك</a></p>
     </div>
    </div>
    <!-- 2) الدخول / التسجيل -->
@@ -934,7 +934,7 @@ const HY_BUILD="20261128-1";
       
       <p id="cfg-warn" class="hidden mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">لم يتم ضبط Supabase بعد. افتح index.html وضع SUPABASE_URL و SUPABASE_ANON_KEY.</p>
       <p id="auth-error" class="hidden mt-3 text-sm text-red-600 font-semibold text-center" role="alert"></p>
-      <p class="mt-4 text-xs text-slate-400 text-center"><a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a></p>
+      <p class="mt-4 text-xs text-slate-400 text-center"><a href="privacy.html" class="underline">سياسة الخصوصية</a> · <a href="terms.html" class="underline">الشروط والأحكام</a> · <a href="#" class="underline" onclick="supOpen();return false;">مساعد نيزك</a></p>
     </div>
    </div>
   </div>
@@ -2380,7 +2380,7 @@ const HY_BUILD="20261128-1";
     /* ===== مساعد نيزك (دعم العملاء) ===== */
     const SUP_BAD = /هنرجع|هرجع فلوس|فلوسك هترجع|تعويض|هنعوض|خصم مجاني|كوبون/;
     function supNorm(s) { return (s || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[ى]/g, "ي"); }
-    function supMyOrders() { return (data.shipments || []).filter(s => s.customer_id === me.id); }
+    function supMyOrders() { return (data.shipments || []).filter(s => me && s.customer_id === me.id); }
     function supActiveOrder() {
       const st = ["in_transit", "assigned", "requested", "pending_payment"];
       const a = supMyOrders().filter(s => st.includes(s.status));
@@ -2408,6 +2408,13 @@ const HY_BUILD="20261128-1";
       return d;
     }
     function supTyping() { return supAddMsg("بيكتب...", "bot"); }
+    function supSignInBtn() {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "text-xs font-extrabold px-3 py-1.5 rounded-lg bg-orange-500 text-white";
+      b.textContent = "تسجيل الدخول";
+      b.onclick = () => { document.getElementById("sup-panel").classList.add("hidden"); const sc = document.getElementById("auth-screen"); if (sc) sc.scrollIntoView({ behavior: "smooth" }); const li = document.getElementById("l-id"); if (li) setTimeout(() => li.focus(), 400); };
+      return b;
+    }
     function supEscalateBtn(reason) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "text-xs font-extrabold px-3 py-1.5 rounded-lg bg-slate-900 text-white";
@@ -2416,6 +2423,7 @@ const HY_BUILD="20261128-1";
       return b;
     }
     async function supEscalate(reason, note) {
+      if (!me) { supAddMsg("تقديم شكوى محتاج تسجيل دخول. سجّل دخولك أو اعمل حساب في دقيقة، وبعدها أقدر أرفع شكوتك للإدارة فوراً.", "bot", supSignInBtn()); return; }
       const s = supActiveOrder();
       const summary = supOrderLine(s) + (note ? " الملاحظة: " + note.slice(0, 200) : "");
       let ins;
@@ -2430,7 +2438,19 @@ const HY_BUILD="20261128-1";
         order: s ? { id: s.id, status: s.status, route: routeTextPlain(s), price: s.price, rider: s.rider_id ? (profileOf(s.rider_id) || {}).name || null : null, created_at: s.created_at } : null,
         commission_note: "عمولة نيزك 10 جنيه ثابتة على الطيار لكل توصيلة"
       };
-      const sys = "انت مساعد دعم عملاء لتطبيق توصيل مصري اسمه نيزك. اتكلم عربي مصري بسيط وقصير (سطرين تلاتة بالكتير). استخدم بس المعلومات اللي في الـ JSON اللي معاك، وماتخترعش بيانات اوردرات. ممنوع منعا باتا توعد بفلوس ترجع او تعويض او خصم او كوبون. لو المشكلة محتاجة قرار بشري (زي فلوس او اعتذار رسمي) قول للعميل انك هتحوّل للإدارة. لو السؤال مش عن التوصيل جاوب جواب عام مفيد وقصير.";
+      const SUP_KB = [
+      "نيزك تطبيق توصيل عند الطلب في دمياط ودمياط الجديدة ورأس البر.",
+      "بتطلب أي حاجة من أي محل أو سوبر ماركت أو صيدلية أو محل أدوات: تكتب الأوردر أو تختار من المتاجر.",
+      "السعر بيظهر للعميل قبل ما يأكد الأوردر، ومفيش أي مفاجآت بعده.",
+      "الدفع كاش عند الباب (الدفع عند الاستلام).",
+      "عمولة نيزك 10 جنيه ثابتة على الطيار من كل توصيلة، والباقي للطيار.",
+      "الطيار بيستلم الأوردر ويوصّله، والعميل بيقدر يتابع الطيار خطوة بخطوة على الخريطة.",
+      "الطيار بيسجل من نفس اللينك: اسم، رقم موبايل، باسورد، وبعدين صورة البطاقة (أمامي وخلفي) والمنطقة اللي بيشتغل فيها: دمياط أو دمياط الجديدة أو رأس البر.",
+      "حساب الطيار بيتفعّل بعد مراجعة البطاقة من الإدارة.",
+      "لو العميل عايز يشتكي: بنسأله إيه اللي حصل، ورقم الأوردر لو موجود، وبنرفع الشكوى للإدارة.",
+      "ممنوع نوعد باسترجاع فلوس أو تعويض أو كوبون؛ الحالات دي بتتحول للإدارة."
+    ].join(" ");
+    const sys = "انت مساعد دعم عملاء لتطبيق توصيل مصري اسمه نيزك. اتكلم عربي مصري بسيط وقصير (سطرين تلاتة بالكتير). استخدم بس المعلومات اللي في الـ JSON اللي معاك، وماتخترعش بيانات اوردرات. ممنوع منعا باتا توعد بفلوس ترجع او تعويض او خصم او كوبون. لو المشكلة محتاجة قرار بشري (زي فلوس او اعتذار رسمي) قول للعميل انك هتحوّل للإدارة. لو السؤال مش عن التوصيل جاوب جواب عام مفيد وقصير. معلومات نيزك اللي تجاوب منها: " + SUP_KB;
       const body = { model: "openai-fast", private: true, messages: [
         { role: "system", content: sys },
         { role: "user", content: "بيانات الطلب الحالية: " + JSON.stringify(ctx) + "\n\nرسالة العميل: " + userText }
@@ -2482,7 +2502,9 @@ const HY_BUILD="20261128-1";
     function supOpen() {
       document.getElementById("sup-panel").classList.remove("hidden");
       if (!document.getElementById("sup-msgs").children.length) {
-        supAddMsg("أهلاً بيك في دعم نيزك! أنا شايف أوردراتك وأقدر أساعدك فوراً. اختار مشكلتك من تحت أو اكتبها.", "bot");
+        supAddMsg(me
+          ? "أهلاً بيك في دعم نيزك! أنا شايف أوردراتك وأقدر أساعدك فوراً. اختار مشكلتك من تحت أو اكتبها."
+          : "أهلاً بيك في نيزك! أقدر أجاوبك عن التطبيق: الأسعار، الدفع كاش عند الباب، المناطق، وتسجيل الطيارين. تقديم شكوى محتاج تكون مسجّل دخول.", "bot");
       }
     }
     document.getElementById("sup-open").addEventListener("click", () => document.getElementById("sup-panel").classList.contains("hidden") ? supOpen() : document.getElementById("sup-panel").classList.add("hidden"));
@@ -2490,7 +2512,7 @@ const HY_BUILD="20261128-1";
     document.getElementById("sup-form").addEventListener("submit", e => { e.preventDefault(); const i = document.getElementById("sup-input"); const v = i.value.trim(); if (!v) return; i.value = ""; supAddMsg(v, "me"); supReply(v); });
     document.querySelectorAll(".sup-chip").forEach(c => c.addEventListener("click", () => { const v = c.textContent.trim(); supAddMsg(v, "me"); supReply(v === "كلّم الإدارة" ? "بلّغ الإدارة" : v); }));
     function supSyncVisibility() {
-      const show = !!me && me.role !== "admin";
+      const show = !me || me.role !== "admin";
       document.getElementById("sup-open").classList.toggle("hidden", !show);
       if (!show) document.getElementById("sup-panel").classList.add("hidden");
     }
