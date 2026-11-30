@@ -915,24 +915,19 @@ const HY_BUILD="20261128-1";
         <input id="r-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="كلمة المرور (8 أحرف على الأقل)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         <input id="r-pass2" type="password" required autocomplete="new-password" placeholder="تأكيد كلمة المرور" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
         <div id="driver-fields" class="hidden space-y-3 border-t pt-3">
-          <p class="text-xs font-extrabold text-slate-700">توثيق الطيار: صورة البطاقة (أمامي وخلفي) + الرقم القومي + 3 صور لوجهك (من غير كاب أو كمامة)</p>
-          <input id="r-from" list="gov-list" placeholder="بلد الطيار / المحافظة (اختياري)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
-          <datalist id="gov-list"><option value="القاهرة"><option value="الجيزة"><option value="الإسكندرية"><option value="القليوبية"><option value="الشرقية"><option value="الدقهلية"><option value="الغربية"><option value="المنوفية"><option value="البحيرة"><option value="الإسماعيلية"><option value="السويس"><option value="بورسعيد"><option value="الفيوم"><option value="بني سويف"><option value="المنيا"><option value="أسيوط"><option value="سوهاج"><option value="قنا"><option value="الأقصر"><option value="أسوان"></datalist>
-          <input id="r-natid" inputmode="numeric" maxlength="14" dir="ltr" placeholder="الرقم القومي (14 رقم) - مطلوب" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <p class="text-xs font-extrabold text-slate-700">توثيق الطيار: صورة البطاقة (أمامي وخلفي) + المنطقة اللي بتشتغل فيها</p>
+          <select id="r-area" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+            <option value="">المنطقة اللي بتشتغل فيها *</option>
+            <option value="دمياط">دمياط</option>
+            <option value="دمياط الجديدة">دمياط الجديدة</option>
+            <option value="رأس البر">رأس البر</option>
+          </select>
           <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold">
             <label class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 hover:border-orange-400"><span class="block mb-1">البطاقة (أمامي) *</span><img id="pv-id" alt="" class="hidden w-full h-16 object-cover rounded-lg" /><span id="ph-id" class="block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='11' r='2'/><path d='M6.5 16c.6-1.6 4.4-1.6 5 0M14 10h4M14 14h4'/></svg></span><input id="r-idphoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewPhoto(this,'pv-id','ph-id')" /></label>
             <label class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 hover:border-orange-400"><span class="block mb-1">البطاقة (خلفي) *</span><img id="pv-face" alt="" class="hidden w-full h-16 object-cover rounded-lg" /><span id="ph-face" class="block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='9' cy='10' r='.6'/><circle cx='15' cy='10' r='.6'/><path d='M8.5 14.5c1.9 2 5.1 2 7 0'/></svg></span><input id="r-facephoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewPhoto(this,'pv-face','ph-face')" /></label>
             <label class="cursor-pointer border-2 border-dashed border-slate-300 rounded-xl p-2 hover:border-orange-400"><span class="block mb-1">الموتوسيكل (اختياري)</span><img id="pv-car" alt="" class="hidden w-full h-16 object-cover rounded-lg" /><span id="ph-car" class="block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M2 7h12v9H2zM14 10h4l3 3v3h-7'/><circle cx='7' cy='17' r='1.8'/><circle cx='17' cy='17' r='1.8'/></svg></span><input id="r-carphoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewPhoto(this,'pv-car','ph-car')" /></label>
           </div>
-          <div class="border border-slate-200 rounded-xl p-3 space-y-2">
-            <p class="text-xs font-extrabold text-slate-700">صور وجهك (3 صور) — خطوة خطوة بالكاميرا، من غير كاب أو كمامة وفي إضاءة كويسة</p>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold" id="face-slots">
-              <div class="fv-slot border-2 border-dashed border-slate-300 rounded-xl p-2" data-step="front"><span class="block mb-1">وشك من قدام *</span><img class="fv-pv hidden w-full h-16 object-cover rounded-lg" alt="" /><span class="fv-ph block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='9' cy='10' r='.6'/><circle cx='15' cy='10' r='.6'/><path d='M8.5 14.5c1.9 2 5.1 2 7 0'/></svg></span><button type="button" class="fv-btn mt-1 w-full py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">افتح الكاميرا</button><p class="fv-st hidden text-[11px] font-bold mt-1"></p></div>
-              <div class="fv-slot border-2 border-dashed border-slate-300 rounded-xl p-2" data-step="right"><span class="block mb-1">وشك يمين *</span><img class="fv-pv hidden w-full h-16 object-cover rounded-lg" alt="" /><span class="fv-ph block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='13' cy='10' r='.6'/><path d='M10.5 14.5c1 1.2 3 1.4 4.5.8'/></svg></span><button type="button" class="fv-btn mt-1 w-full py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">افتح الكاميرا</button><p class="fv-st hidden text-[11px] font-bold mt-1"></p></div>
-              <div class="fv-slot border-2 border-dashed border-slate-300 rounded-xl p-2" data-step="left"><span class="block mb-1">وشك شمال *</span><img class="fv-pv hidden w-full h-16 object-cover rounded-lg" alt="" /><span class="fv-ph block text-2xl text-slate-300"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='11' cy='10' r='.6'/><path d='M13.5 14.5c-1 1.2-3 1.4-4.5.8'/></svg></span><button type="button" class="fv-btn mt-1 w-full py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">افتح الكاميرا</button><p class="fv-st hidden text-[11px] font-bold mt-1"></p></div>
-            </div>
-          </div>
-          <label class="flex items-start gap-2 text-xs text-slate-600"><input id="r-consent" type="checkbox" class="mt-0.5 accent-orange-500" /><span>أوافق على استخدام صورة بطاقتي وصور وجهي للتحقق من هويتي فقط، ومراجعتها من إدارة المنصة، وعلى <a href="privacy.html" target="_blank" class="underline">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" class="underline">الشروط</a>.</span></label>
+          <label class="flex items-start gap-2 text-xs text-slate-600"><input id="r-consent" type="checkbox" class="mt-0.5 accent-orange-500" /><span>أوافق على استخدام صورة بطاقتي للتحقق من هويتي فقط، ومراجعتها من إدارة المنصة، وعلى <a href="privacy.html" target="_blank" class="underline">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" class="underline">الشروط</a>.</span></label>
         </div>
         <button class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-2.5 rounded-xl">إنشاء الحساب</button>
       </form>
@@ -2200,15 +2195,13 @@ const HY_BUILD="20261128-1";
       if (!key) { authError("رقم الجوال أو الإيميل غير صحيح"); return false; }
       if (pw.length < 8) { authError("كلمة المرور يجب ألا تقل عن 8 أحرف"); return false; }
       if (pw !== document.getElementById("r-pass2").value) { authError("كلمتا المرور غير متطابقتين"); return false; }
-      let from, natid, files;
+      let from, files;
       if (role === "rider") {
-        from = document.getElementById("r-from").value.trim().slice(0, 60);
-        natid = document.getElementById("r-natid").value.trim();
+        from = document.getElementById("r-area").value.trim();
         files = ["r-idphoto", "r-facephoto", "r-carphoto"].map(i => document.getElementById(i).files[0]);
-        if (!/^\d{14}$/.test(natid)) { authError("اكتب الرقم القومي (14 رقم)"); return false; }
+        if (!from) { authError("اختار المنطقة اللي بتشتغل فيها"); return false; }
         if (!files[0] || !files[1]) { authError("لازم ترفع صورة البطاقة (أمامي وخلفي)"); return false; }
-        if (!faceCaptures.front || !faceCaptures.right || !faceCaptures.left) { authError("لازم تصوّر وشك 3 صور (قدام ويمين وشمال) من غير كاب أو كمامة"); return false; }
-        if (!document.getElementById("r-consent").checked) { authError("لازم توافق على استخدام الصور للتحقق من الهوية"); return false; }
+        if (!document.getElementById("r-consent").checked) { authError("لازم توافق على استخدام صورة بطاقتك للتحقق من هويتك"); return false; }
       }
       const btn = e.submitter; if (btn) { btn.disabled = true; btn.classList.add("is-loading"); }
       try {
@@ -2224,12 +2217,7 @@ const HY_BUILD="20261128-1";
             const up = await sb.storage.from("nayzak-kyc").upload(paths[i], imgs[i].blob, { contentType: "image/jpeg", upsert: true });
             if (up.error) throw up.error;
           }
-          const fpaths = { facefront: faceCaptures.front.blob, faceright: faceCaptures.right.blob, faceleft: faceCaptures.left.blob };
-          for (const fn of Object.keys(fpaths)) {
-            const up = await sb.storage.from("nayzak-kyc").upload(uid + "/" + fn + ".jpg", fpaths[fn], { contentType: "image/jpeg", upsert: true });
-            if (up.error) throw up.error;
-          }
-          const ins = await sb.from("nayzak_rider_kyc").insert({ rider_id: uid, from_place: from || null, national_id: natid, id_path: paths[0], id_back_path: paths[1], bike_path: imgs[2] ? paths[2] : null, face_path: uid + "/facefront.jpg", face_right_path: uid + "/faceright.jpg", face_left_path: uid + "/faceleft.jpg" });
+          const ins = await sb.from("nayzak_rider_kyc").insert({ rider_id: uid, from_place: from || null, id_path: paths[0], id_back_path: paths[1], bike_path: imgs[2] ? paths[2] : null });
           if (ins.error) throw ins.error;
         }
         await enterApp();
