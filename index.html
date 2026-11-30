@@ -2466,6 +2466,14 @@ const HY_BUILD="20261128-1";
         return msg.trim().slice(0, 500);
       } catch (e) { clearTimeout(to); return null; }
     }
+    const SUP_FAQ = [
+      { re: /بتوصلوا فين|مناطق|منطقه|دمياط|راس البر|رأس البر|الجديده/, a: "بنوصّل في دمياط ودمياط الجديدة ورأس البر." },
+      { re: /عمول|بتاخدوا كام|نسبه/, a: "عمولة نيزك 10 جنيه ثابتة على الطيار من كل توصيلة، والباقي كله للطيار." },
+      { re: /كاش|دفع|فلوس|فيزا/, a: "الدفع كاش عند الباب (وقت الاستلام). والسعر بيظهر لك قبل ما تأكد الأوردر." },
+      { re: /طيار|اسجل|سجل|تسجيل|موتوسيكل/, a: "تسجيل الطيار من نفس اللينك: اسم، رقم موبايل، باسورد، صورة البطاقة (أمامي وخلفي)، والمنطقة اللي بتشتغل فيها: دمياط أو دمياط الجديدة أو رأس البر." },
+      { re: /اطلب|ازاي|الاوردر|سعر/, a: "تكتب الأوردر أو تختار محل أو سوبر ماركت، تشوف السعر قبل التأكيد، تدفع كاش عند الباب، وتتابع الطيار خطوة بخطوة على الخريطة." }
+    ];
+    function supFaq(text) { const f = SUP_FAQ.find(x => x.re.test(text)); return f ? f.a : null; }
     async function supReply(userText) {
       const n = supNorm(userText), s = supActiveOrder(), tp = supTyping();
       const done = () => tp.remove();
@@ -2495,8 +2503,11 @@ const HY_BUILD="20261128-1";
         if (/ازيك|اهلا|هاي|مرحب|سلام|صباح|مساء/.test(n)) { done(); supAddMsg("أهلاً بيك في نيزك! أقدر أساعدك في أوردر متأخر، طيار مش بيرد، أو أوردر وصل غلط. إيه مشكلتك؟", "bot"); return; }
         const llm = await supAskLLM(userText);
         done();
-        if (llm) supAddMsg(llm, "bot");
-        else supAddMsg("مش متأكد إني فاهمك كويس. " + (supActiveOrder() ? supOrderLine(supActiveOrder()) : "مفيش أوردر شغال عندك دلوقتي.") + " لو محتاج حد من الإدارة، بلّغهم من الزرار.", "bot", supEscalateBtn("استفسار عام"));
+        if (llm) { supAddMsg(llm, "bot"); return; }
+        const fq = supFaq(n);
+        if (fq) { supAddMsg(fq, "bot"); return; }
+        if (!me) { supAddMsg("مش متأكد إني فاهمك كويس. أقدر أساعدك في المناطق، الدفع، العمولة، وتسجيل الطيارين. لو عندك شكوى، سجّل دخول وأنا أرفعها للإدارة.", "bot", supSignInBtn()); return; }
+        supAddMsg("مش متأكد إني فاهمك كويس. " + (supActiveOrder() ? supOrderLine(supActiveOrder()) : "مفيش أوردر شغال عندك دلوقتي.") + " لو محتاج حد من الإدارة، بلّغهم من الزرار.", "bot", supEscalateBtn("استفسار عام"));
       } catch (e) { done(); supAddMsg("حصل خطأ مؤقت. جرّب تاني.", "bot"); }
     }
     function supOpen() {
