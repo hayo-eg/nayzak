@@ -279,7 +279,7 @@ begin
     update nayzak_order_secrets set attempts = attempts + 1 where order_id = p_id;
     raise exception 'رمز التسليم غير صحيح. اطلب الرمز من المستلم.';
   end if;
-  update nayzak_orders set status = 'delivered', delivered_at = now(), earning = round(price * 0.88) where id = p_id;
+  update nayzak_orders set status = 'delivered', delivered_at = now(), earning = greatest(0, price - coalesce(commission_amount, 0)) where id = p_id;
 end;
 $$;
 
